@@ -1,4 +1,5 @@
 import re
+
 from flask import Blueprint, request, jsonify
 import joblib
 import pandas as pd
@@ -9,77 +10,250 @@ from preprocessing.text_preprocessing import preprocess_text
 
 combined_bp = Blueprint("combined_bp", __name__)
 
+
+# =========================
+# Load trained ML models
+# =========================
+
 url_model = joblib.load("model/url_model.pkl")
 phishing_model = joblib.load("model/phishing_model.pkl")
 tfidf_vectorizer = joblib.load("model/tfidf_vectorizer.pkl")
 
+
+# =========================
+# URL feature names
+# =========================
+
 URL_FEATURE_NAMES = [
-    "URLLength", "DomainLength", "IsDomainIP", "TLDLength", "NoOfSubDomain",
-    "HasObfuscation", "NoOfObfuscatedChar", "ObfuscationRatio",
-    "NoOfLettersInURL", "LetterRatioInURL", "NoOfDegitsInURL", "DegitRatioInURL",
-    "NoOfEqualsInURL", "NoOfQMarkInURL", "NoOfAmpersandInURL",
-    "NoOfOtherSpecialCharsInURL", "SpacialCharRatioInURL", "IsHTTPS"
+    "URLLength",
+    "DomainLength",
+    "IsDomainIP",
+    "TLDLength",
+    "NoOfSubDomain",
+    "HasObfuscation",
+    "NoOfObfuscatedChar",
+    "ObfuscationRatio",
+    "NoOfLettersInURL",
+    "LetterRatioInURL",
+    "NoOfDegitsInURL",
+    "DegitRatioInURL",
+    "NoOfEqualsInURL",
+    "NoOfQMarkInURL",
+    "NoOfAmpersandInURL",
+    "NoOfOtherSpecialCharsInURL",
+    "SpacialCharRatioInURL",
+    "IsHTTPS",
 ]
 
-URL_REGEX = re.compile(r"(https?://\S+|www\.\S+|\b[a-zA-Z0-9.-]+\.(?:com|net|org|my|tk|info|xyz|online)\b\S*)")
 
+# =========================
+# URL extraction
+# =========================
+#
+# Allows OCR line breaks inside a URL.
+#
+# Example OCR:
+#
+# https://secure-account-
+# verification.com
+#
+# Will become:
+#
+# https://secure-account-verification.com
+#
+
+URL_REGEX = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+
+URL_FRAGMENT_BREAK = re.compile(
+    r"(https?://[^\s]*-)\s+"
+    r"(?=[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?:\b|/))",
+    re.IGNORECASE,
+)
+
+
+def extract_urls(text):
+    """
+    Extract URLs from OCR text.
+
+    Handles URLs that are split across lines by OCR.
+    """
+
+    # OCR commonly wraps a long URL onto the next line. Join only when the
+    # following line looks like the continuation of a domain, not normal text.
+    normalized_text = text
+    previous_text = None
+    while normalized_text != previous_text:
+        previous_text = normalized_text
+        normalized_text = URL_FRAGMENT_BREAK.sub(r"\1", normalized_text)
+
+    matches = URL_REGEX.findall(normalized_text)
+
+    cleaned_urls = []
+
+    for url in matches:
+        # Remove whitespace/newlines inserted by OCR
+        url = re.sub(r"\s+", "", url)
+
+        # Remove common punctuation accidentally captured
+        url = url.rstrip(".,!?;:)]}\"'")
+
+        if url and url not in cleaned_urls:
+            cleaned_urls.append(url)
+
+    return cleaned_urls
+
+
+# =========================
+# Analyze URL
+# =========================
 
 def analyze_url(url):
+
+    # Extract lexical URL features
     features = extract_url_features(url)
-    features_df = pd.DataFrame([features], columns=URL_FEATURE_NAMES)
+
+    # Convert features into DataFrame
+    features_df = pd.DataFrame(
+        [features],
+        columns=URL_FEATURE_NAMES
+    )
+
+    # Predict using trained URL model
     prediction = url_model.predict(features_df)[0]
+
     probability = url_model.predict_proba(features_df)[0]
-    # NOTE: url_model encoding -> 1 = legitimate, 0 = phishing
-    is_phishing = (prediction == 0)
+
+    # IMPORTANT:
+    # URL model encoding:
+    # 1 = legitimate
+    # 0 = phishing
+
+    local_is_phishing = prediction == 0
+
     confidence = float(max(probability))
+
     return {
         "url": url,
-        "is_phishing": bool(is_phishing),
-        "confidence": confidence
+        "is_phishing": bool(local_is_phishing),
+        "local_is_phishing": bool(local_is_phishing),
+        "confidence": confidence,
     }
 
+
+# =========================
+# Analyze text
+# =========================
 
 def analyze_text(text):
+
+    # Preprocess OCR text
     cleaned = preprocess_text(text)
+
+    # Convert text into TF-IDF features
     vec = tfidf_vectorizer.transform([cleaned])
+
+    # Predict using trained phishing text model
     prediction = phishing_model.predict(vec)[0]
+
     probability = phishing_model.predict_proba(vec)[0]
-    # NOTE: phishing_model encoding -> 1 = phishing, 0 = legitimate
-    is_phishing = (prediction == 1)
+
+    # IMPORTANT:
+    # phishing_model encoding:
+    # 1 = phishing
+    # 0 = legitimate
+
+    is_phishing = prediction == 1
+
     confidence = float(max(probability))
+
     return {
         "is_phishing": bool(is_phishing),
-        "confidence": confidence
+        "confidence": confidence,
     }
 
+
+# =========================
+# Scan endpoint
+# =========================
 
 @combined_bp.route("/scan", methods=["POST"])
 def scan():
+
     try:
+
+        # Get JSON request
         data = request.get_json()
+
+        if not data:
+            return jsonify({
+                "error": "Request body is required"
+            }), 400
+
         raw_text = data.get("text")
 
         if not raw_text:
-            return jsonify({"error": "Text is required"}), 400
+            return jsonify({
+                "error": "Text is required"
+            }), 400
 
-        # 1. Extract URLs from the message
-        found_urls = URL_REGEX.findall(raw_text)
 
-        url_results = [analyze_url(u) for u in found_urls]
+        # =========================
+        # 1. Extract URLs
+        # =========================
 
-        # 2. Analyze the full message text (SMS/smishing content)
+        found_urls = extract_urls(raw_text)
+
+        # Analyze each URL
+        url_results = [
+            analyze_url(url)
+            for url in found_urls
+        ]
+
+
+        # =========================
+        # 2. Analyze full message
+        # =========================
+
         text_result = analyze_text(raw_text)
 
-        # 3. Combine verdict: phishing if ANY component flags phishing
-        any_url_phishing = any(r["is_phishing"] for r in url_results)
-        overall_is_phishing = any_url_phishing or text_result["is_phishing"]
+
+        # =========================
+        # 3. Combine results
+        # =========================
+
+        any_url_phishing = any(
+            result["is_phishing"]
+            for result in url_results
+        )
+
+        overall_is_phishing = (
+            any_url_phishing
+            or text_result["is_phishing"]
+        )
+
+
+        # =========================
+        # 4. Return result
+        # =========================
 
         return jsonify({
+
             "original_text": raw_text,
+
             "urls_found": url_results,
+
             "text_analysis": text_result,
-            "overall_verdict": "phishing" if overall_is_phishing else "legitimate"
+
+            "overall_verdict": (
+                "phishing"
+                if overall_is_phishing
+                else "legitimate"
+            ),
         })
 
+
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+
+        return jsonify({
+            "error": str(e)
+        }), 500
