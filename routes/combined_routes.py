@@ -45,6 +45,9 @@ URL_FEATURE_NAMES = [
     "IsHTTPS",
 ]
 
+PHISHING_THRESHOLD = 0.80
+SUSPICIOUS_THRESHOLD = 0.35
+
 
 # =========================
 # URL extraction
@@ -128,15 +131,26 @@ def analyze_url(url):
     # 1 = legitimate
     # 0 = phishing
 
-    local_is_phishing = prediction == 0
-
-    confidence = float(max(probability))
+    phishing_probability = float(
+        probability[list(url_model.classes_).index(0)]
+    )
+    verdict = (
+        "phishing"
+        if phishing_probability >= PHISHING_THRESHOLD
+        else "suspicious"
+        if phishing_probability >= SUSPICIOUS_THRESHOLD
+        else "legitimate"
+    )
+    local_is_phishing = verdict == "phishing"
 
     return {
         "url": url,
         "is_phishing": bool(local_is_phishing),
+        "is_suspicious": verdict != "legitimate",
+        "verdict": verdict,
         "local_is_phishing": bool(local_is_phishing),
-        "confidence": confidence,
+        "risk_score": phishing_probability,
+        "confidence": float(max(probability)),
     }
 
 
@@ -162,13 +176,23 @@ def analyze_text(text):
     # 1 = phishing
     # 0 = legitimate
 
-    is_phishing = prediction == 1
-
-    confidence = float(max(probability))
+    phishing_probability = float(
+        probability[list(phishing_model.classes_).index(1)]
+    )
+    verdict = (
+        "phishing"
+        if phishing_probability >= PHISHING_THRESHOLD
+        else "suspicious"
+        if phishing_probability >= SUSPICIOUS_THRESHOLD
+        else "legitimate"
+    )
 
     return {
-        "is_phishing": bool(is_phishing),
-        "confidence": confidence,
+        "is_phishing": verdict == "phishing",
+        "is_suspicious": verdict != "legitimate",
+        "verdict": verdict,
+        "risk_score": phishing_probability,
+        "confidence": float(max(probability)),
     }
 
 
@@ -225,10 +249,17 @@ def scan():
             result["is_phishing"]
             for result in url_results
         )
+        any_suspicious = any(
+            result["is_suspicious"]
+            for result in url_results
+        ) or text_result["is_suspicious"]
 
-        overall_is_phishing = (
-            any_url_phishing
-            or text_result["is_phishing"]
+        overall_verdict = (
+            "phishing"
+            if any_url_phishing or text_result["is_phishing"]
+            else "suspicious"
+            if any_suspicious
+            else "legitimate"
         )
 
 
@@ -244,11 +275,7 @@ def scan():
 
             "text_analysis": text_result,
 
-            "overall_verdict": (
-                "phishing"
-                if overall_is_phishing
-                else "legitimate"
-            ),
+            "overall_verdict": overall_verdict,
         })
 
 
