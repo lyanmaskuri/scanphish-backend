@@ -3,6 +3,7 @@ env/
 __pycache__/
 *.pyc
 datasets/
+model_backup/
 .env
 
 # Python and editor artifacts
