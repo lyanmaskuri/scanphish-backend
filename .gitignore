@@ -4,3 +4,23 @@ __pycache__/
 *.pyc
 datasets/
 .env
+
+# Python and editor artifacts
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.log
+
+# Flutter/Dart build artifacts
+mobile_app/.dart_tool/
+mobile_app/build/
+mobile_app/.cxx/
+mobile_app/.idea/
+mobile_app/.gradle/
+mobile_app/**/flutter/ephemeral/
+mobile_app/android/local.properties
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/.metadata
+mobile_app/*.iml
