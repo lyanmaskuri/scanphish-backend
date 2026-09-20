@@ -4,7 +4,7 @@ from flask import Blueprint, request, jsonify
 import joblib
 import pandas as pd
 
-from feature_extraction.url_features import extract_url_features
+from feature_extraction.url_features import extract_url_features, is_trusted_domain
 from preprocessing.text_preprocessing import preprocess_text
 
 
@@ -47,6 +47,7 @@ URL_FEATURE_NAMES = [
 
 PHISHING_THRESHOLD = 0.80
 SUSPICIOUS_THRESHOLD = 0.35
+SMS_PHISHING_THRESHOLD = 0.5595505833625793
 
 
 # =========================
@@ -67,6 +68,16 @@ SUSPICIOUS_THRESHOLD = 0.35
 
 URL_REGEX = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 
+MALFORMED_URL_SCHEME = re.compile(
+    r"https?\s*:\s*[|Il!1]\s*/\s*/?",
+    re.IGNORECASE,
+)
+
+SPACED_URL_SCHEME = re.compile(
+    r"https?\s*:\s*/\s*/",
+    re.IGNORECASE,
+)
+
 URL_FRAGMENT_BREAK = re.compile(
     r"(https?://[^\s]*-)\s+"
     r"(?=[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?:\b|/))",
@@ -83,7 +94,8 @@ def extract_urls(text):
 
     # OCR commonly wraps a long URL onto the next line. Join only when the
     # following line looks like the continuation of a domain, not normal text.
-    normalized_text = text
+    normalized_text = MALFORMED_URL_SCHEME.sub("https://", text)
+    normalized_text = SPACED_URL_SCHEME.sub("https://", normalized_text)
     previous_text = None
     while normalized_text != previous_text:
         previous_text = normalized_text
@@ -112,6 +124,17 @@ def extract_urls(text):
 
 def analyze_url(url):
 
+    if is_trusted_domain(url):
+        return {
+            "url": url,
+            "is_phishing": False,
+            "is_suspicious": False,
+            "verdict": "legitimate",
+            "local_is_phishing": False,
+            "risk_score": 0.0,
+            "confidence": 1.0,
+        }
+
     # Extract lexical URL features
     features = extract_url_features(url)
 
@@ -126,13 +149,10 @@ def analyze_url(url):
 
     probability = url_model.predict_proba(features_df)[0]
 
-    # IMPORTANT:
-    # URL model encoding:
-    # 1 = legitimate
-    # 0 = phishing
+    # URL model encoding: 0 = legitimate, 1 = phishing.
 
     phishing_probability = float(
-        probability[list(url_model.classes_).index(0)]
+        probability[list(url_model.classes_).index(1)]
     )
     verdict = (
         "phishing"
@@ -167,8 +187,6 @@ def analyze_text(text):
     vec = tfidf_vectorizer.transform([cleaned])
 
     # Predict using trained phishing text model
-    prediction = phishing_model.predict(vec)[0]
-
     probability = phishing_model.predict_proba(vec)[0]
 
     # IMPORTANT:
@@ -179,6 +197,7 @@ def analyze_text(text):
     phishing_probability = float(
         probability[list(phishing_model.classes_).index(1)]
     )
+    prediction = int(phishing_probability >= SMS_PHISHING_THRESHOLD)
     verdict = (
         "phishing"
         if phishing_probability >= PHISHING_THRESHOLD

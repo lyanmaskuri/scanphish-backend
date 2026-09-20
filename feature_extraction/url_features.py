@@ -2,6 +2,28 @@ import re
 import ipaddress
 from urllib.parse import urlparse
 
+TRUSTED_DOMAINS = {
+    "apple.com",
+    "facebook.com",
+    "google.com",
+    "linkedin.com",
+    "microsoft.com",
+    "paypal.com",
+    "wikipedia.org",
+    "youtube.com",
+}
+
+
+def is_trusted_domain(url):
+    """Return True for a trusted domain or one of its subdomains."""
+    parsed_url = urlparse(url if "://" in url else f"//{url}")
+    domain = parsed_url.netloc.lower().split("@")[-1].split(":")[0].rstrip(".")
+    domain = domain.removeprefix("www.")
+    return any(
+        domain == trusted or domain.endswith(f".{trusted}")
+        for trusted in TRUSTED_DOMAINS
+    )
+
 
 def extract_url_features(url):
 

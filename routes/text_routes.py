@@ -10,6 +10,7 @@ text_bp = Blueprint("text_bp", __name__)
 # Load trained SMS/text phishing model + TF-IDF vectorizer
 phishing_model = joblib.load("model/phishing_model.pkl")
 tfidf_vectorizer = joblib.load("model/tfidf_vectorizer.pkl")
+SMS_PHISHING_THRESHOLD = 0.5595505833625793
 
 
 print("\n========== TEXT MODEL DEBUG ==========")
@@ -37,8 +38,11 @@ def predict_text():
 
         features = tfidf_vectorizer.transform([cleaned_text])
 
-        prediction = phishing_model.predict(features)[0]
         probability = phishing_model.predict_proba(features)[0]
+        phishing_probability = float(
+            probability[list(phishing_model.classes_).index(1)]
+        )
+        prediction = int(phishing_probability >= SMS_PHISHING_THRESHOLD)
 
         print("\n========== PREDICTION DEBUG ==========")
         print("Prediction:", prediction)
