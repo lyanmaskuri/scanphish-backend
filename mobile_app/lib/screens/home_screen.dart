@@ -33,18 +33,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _normalizeOcrUrls(String text) {
     final malformedScheme = RegExp(
-      r'https?\s*:\s*[|Il!1]\s*/\s*/?',
+      r'(https?)\s*:\s*[|Il!1]\s*/\s*/?',
       caseSensitive: false,
     );
-    final spacedScheme = RegExp(r'https?\s*:\s*/\s*/', caseSensitive: false);
+    final spacedScheme = RegExp(r'(https?)\s*:\s*/\s*/', caseSensitive: false);
     final urlFragmentBreak = RegExp(
       r'(https?://[^\s]+)\s+([A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?:/[^\s]*)?)',
       caseSensitive: false,
     );
 
     var normalized = text
-        .replaceAllMapped(malformedScheme, (_) => 'https://')
-        .replaceAllMapped(spacedScheme, (_) => 'https://');
+        .replaceAllMapped(malformedScheme, (match) => '${match.group(1)}://')
+        .replaceAllMapped(spacedScheme, (match) => '${match.group(1)}://');
     String? previous;
     while (normalized != previous) {
       previous = normalized;
@@ -60,7 +60,12 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _errorMessage = null);
 
     try {
-      final XFile? pickedFile = await _picker.pickImage(source: source);
+      final XFile? pickedFile = await _picker.pickImage(
+        source: source,
+        maxWidth: 2400,
+        maxHeight: 2400,
+        imageQuality: 95,
+      );
       if (pickedFile == null) return;
 
       final CroppedFile? croppedFile = await ImageCropper().cropImage(
