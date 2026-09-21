@@ -6,6 +6,7 @@ import pandas as pd
 
 from feature_extraction.url_features import extract_url_features, is_trusted_domain
 from preprocessing.text_preprocessing import preprocess_text
+from services.virustotal_service import lookup_url
 
 
 combined_bp = Blueprint("combined_bp", __name__)
@@ -69,12 +70,12 @@ SMS_PHISHING_THRESHOLD = 0.5595505833625793
 URL_REGEX = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 
 MALFORMED_URL_SCHEME = re.compile(
-    r"https?\s*:\s*[|Il!1]\s*/\s*/?",
+    r"(https?)\s*:\s*[|Il!1]\s*/\s*/?",
     re.IGNORECASE,
 )
 
 SPACED_URL_SCHEME = re.compile(
-    r"https?\s*:\s*/\s*/",
+    r"(https?)\s*:\s*/\s*/",
     re.IGNORECASE,
 )
 
@@ -94,8 +95,8 @@ def extract_urls(text):
 
     # OCR commonly wraps a long URL onto the next line. Join only when the
     # following line looks like the continuation of a domain, not normal text.
-    normalized_text = MALFORMED_URL_SCHEME.sub("https://", text)
-    normalized_text = SPACED_URL_SCHEME.sub("https://", normalized_text)
+    normalized_text = MALFORMED_URL_SCHEME.sub(r"\1://", text)
+    normalized_text = SPACED_URL_SCHEME.sub(r"\1://", normalized_text)
     previous_text = None
     while normalized_text != previous_text:
         previous_text = normalized_text
@@ -124,6 +125,13 @@ def extract_urls(text):
 
 def analyze_url(url):
 
+    virustotal = lookup_url(url)
+    shortened_url = re.match(
+        r"https?://(?:www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly)(?:/|$)",
+        url,
+        re.IGNORECASE,
+    ) is not None
+
     if is_trusted_domain(url):
         return {
             "url": url,
@@ -133,6 +141,13 @@ def analyze_url(url):
             "local_is_phishing": False,
             "risk_score": 0.0,
             "confidence": 1.0,
+            "virustotal": virustotal,
+            "reference_checks": {
+                "https": url.lower().startswith("https://"),
+                "shortened_url": shortened_url,
+                "google_safe_browsing": "not_configured",
+                "domain_age": "not_configured",
+            },
         }
 
     # Extract lexical URL features
@@ -162,6 +177,12 @@ def analyze_url(url):
         else "legitimate"
     )
     local_is_phishing = verdict == "phishing"
+    uncertainty_warning = (
+        "This result is uncertain. Verify through the official website or "
+        "contact the organization directly."
+        if verdict == "suspicious" or SUSPICIOUS_THRESHOLD <= phishing_probability < PHISHING_THRESHOLD
+        else None
+    )
 
     return {
         "url": url,
@@ -171,6 +192,14 @@ def analyze_url(url):
         "local_is_phishing": bool(local_is_phishing),
         "risk_score": phishing_probability,
         "confidence": float(max(probability)),
+        "uncertainty_warning": uncertainty_warning,
+        "virustotal": virustotal,
+        "reference_checks": {
+            "https": url.lower().startswith("https://"),
+            "shortened_url": shortened_url,
+            "google_safe_browsing": "not_configured",
+            "domain_age": "not_configured",
+        },
     }
 
 
@@ -204,6 +233,12 @@ def analyze_text(text):
         if phishing_probability >= SUSPICIOUS_THRESHOLD
         else "legitimate"
     )
+    uncertainty_warning = (
+        "This result is uncertain. Verify through the official website or "
+        "contact the organization directly."
+        if verdict == "suspicious" or SUSPICIOUS_THRESHOLD <= phishing_probability < PHISHING_THRESHOLD
+        else None
+    )
 
     return {
         "is_phishing": verdict == "phishing",
@@ -211,6 +246,7 @@ def analyze_text(text):
         "verdict": verdict,
         "risk_score": phishing_probability,
         "confidence": float(max(probability)),
+        "uncertainty_warning": uncertainty_warning,
     }
 
 
@@ -279,6 +315,12 @@ def scan():
             if any_suspicious
             else "legitimate"
         )
+        uncertainty_warning = (
+            "This result is uncertain. Verify through the official website or "
+            "contact the organization directly."
+            if overall_verdict == "suspicious"
+            else None
+        )
 
 
         # =========================
@@ -294,6 +336,8 @@ def scan():
             "text_analysis": text_result,
 
             "overall_verdict": overall_verdict,
+
+            "uncertainty_warning": uncertainty_warning,
         })
 
 

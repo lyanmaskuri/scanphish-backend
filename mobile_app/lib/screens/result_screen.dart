@@ -30,6 +30,7 @@ class ResultScreen extends StatelessWidget {
 
     final textAnalysis = result['text_analysis'] as Map<String, dynamic>?;
     final urlsFound = (result['urls_found'] as List?) ?? [];
+    final uncertaintyWarning = result['uncertainty_warning']?.toString();
 
     return Scaffold(
       appBar: AppBar(
@@ -80,6 +81,29 @@ class ResultScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+
+                if (uncertaintyWarning != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.warning.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Text(
+                      uncertaintyWarning,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
                 const Text(
                   "Automated screening can make mistakes. Do not enter passwords, OTPs, or payment details based only on this result.",
@@ -158,6 +182,19 @@ class ResultScreen extends StatelessWidget {
                         virustotalAvailable
                             ? "VirusTotal: ${virustotal?['malicious'] ?? 0} malicious, ${virustotal?['suspicious'] ?? 0} suspicious"
                             : null;
+                    final referenceChecks =
+                        u['reference_checks'] as Map<String, dynamic>?;
+                    final referenceNotes = <String>[];
+                    if (virustotal?['status'] == 'not_configured') {
+                      referenceNotes.add("VirusTotal not configured");
+                    }
+                    if (referenceChecks?['shortened_url'] == true) {
+                      referenceNotes.add("Shortened URL");
+                    }
+                    if (referenceChecks?['https'] == false) {
+                      referenceNotes.add("No HTTPS");
+                    }
+                    final referenceSummary = referenceNotes.join(" | ");
                     return DetailRow(
                       label: url,
                       status:
@@ -166,10 +203,11 @@ class ResultScreen extends StatelessWidget {
                               : urlVerdict == 'suspicious'
                               ? "Suspicious"
                               : "Safe",
-                      subtitle:
-                          virustotalSummary == null
-                              ? "$conf% confidence"
-                              : "$conf% confidence\n$virustotalSummary",
+                      subtitle: [
+                        "$conf% confidence",
+                        if (virustotalSummary != null) virustotalSummary,
+                        if (referenceSummary.isNotEmpty) referenceSummary,
+                      ].join("\n"),
                     );
                   }),
                 ],
