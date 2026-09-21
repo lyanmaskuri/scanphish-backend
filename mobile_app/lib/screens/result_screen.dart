@@ -194,6 +194,13 @@ class ResultScreen extends StatelessWidget {
                     if (referenceChecks?['https'] == false) {
                       referenceNotes.add("No HTTPS");
                     }
+                    if (referenceChecks?['google_safe_browsing'] ==
+                        'configuration_error') {
+                      referenceNotes.add("Google Safe Browsing key error");
+                    } else if (referenceChecks?['google_safe_browsing'] ==
+                        'not_configured') {
+                      referenceNotes.add("Google Safe Browsing not configured");
+                    }
                     final referenceSummary = referenceNotes.join(" | ");
                     return DetailRow(
                       label: url,

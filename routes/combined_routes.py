@@ -6,6 +6,7 @@ import pandas as pd
 
 from feature_extraction.url_features import extract_url_features, is_trusted_domain
 from preprocessing.text_preprocessing import preprocess_text
+from services.google_safe_browsing_service import lookup_url as lookup_google_safe_browsing
 from services.virustotal_service import lookup_url
 
 
@@ -126,6 +127,7 @@ def extract_urls(text):
 def analyze_url(url):
 
     virustotal = lookup_url(url)
+    google_safe_browsing = lookup_google_safe_browsing(url)
     shortened_url = re.match(
         r"https?://(?:www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly)(?:/|$)",
         url,
@@ -145,7 +147,7 @@ def analyze_url(url):
             "reference_checks": {
                 "https": url.lower().startswith("https://"),
                 "shortened_url": shortened_url,
-                "google_safe_browsing": "not_configured",
+                "google_safe_browsing": google_safe_browsing["status"],
                 "domain_age": "not_configured",
             },
         }
@@ -197,7 +199,7 @@ def analyze_url(url):
         "reference_checks": {
             "https": url.lower().startswith("https://"),
             "shortened_url": shortened_url,
-            "google_safe_browsing": "not_configured",
+            "google_safe_browsing": google_safe_browsing["status"],
             "domain_age": "not_configured",
         },
     }
