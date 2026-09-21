@@ -38,35 +38,35 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
       appBar: AppBar(title: const Text('Review Extracted Text')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
                 'Check the text before scanning',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               const Text(
                 'Correct any OCR mistakes, then start the phishing scan.',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: Colors.white70, fontSize: 12),
               ),
-              const SizedBox(height: 16),
-              Expanded(
+              const SizedBox(height: 8),
+              Flexible(
                 child: TextField(
                   controller: _textController,
-                  expands: true,
-                  maxLines: null,
-                  minLines: null,
+                  minLines: 5,
+                  maxLines: 10,
                   textAlignVertical: TextAlignVertical.top,
                   keyboardType: TextInputType.multiline,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 15,
-                    height: 1.4,
+                    fontSize: 12,
+                    height: 1.25,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Extracted text will appear here',
+                    contentPadding: const EdgeInsets.all(10),
                     filled: true,
                     fillColor: AppColors.surface,
                     border: OutlineInputBorder(
@@ -76,13 +76,13 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               ElevatedButton.icon(
                 onPressed: _startScan,
                 icon: const Icon(Icons.search_rounded),
                 label: const Text('Start Scan'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
             ],
