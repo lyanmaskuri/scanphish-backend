@@ -144,6 +144,7 @@ def analyze_url(url):
             "risk_score": 0.0,
             "confidence": 1.0,
             "virustotal": virustotal,
+            "google_safe_browsing": google_safe_browsing,
             "reference_checks": {
                 "https": url.lower().startswith("https://"),
                 "shortened_url": shortened_url,
@@ -196,6 +197,7 @@ def analyze_url(url):
         "confidence": float(max(probability)),
         "uncertainty_warning": uncertainty_warning,
         "virustotal": virustotal,
+        "google_safe_browsing": google_safe_browsing,
         "reference_checks": {
             "https": url.lower().startswith("https://"),
             "shortened_url": shortened_url,
@@ -303,6 +305,7 @@ def scan():
 
         any_url_phishing = any(
             result["is_phishing"]
+            or result.get("google_safe_browsing", {}).get("is_threat", False)
             for result in url_results
         )
         any_suspicious = any(
