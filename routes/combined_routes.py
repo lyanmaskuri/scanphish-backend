@@ -197,10 +197,9 @@ def analyze_text(text):
     phishing_probability = float(
         probability[list(phishing_model.classes_).index(1)]
     )
-    prediction = int(phishing_probability >= SMS_PHISHING_THRESHOLD)
     verdict = (
         "phishing"
-        if phishing_probability >= PHISHING_THRESHOLD
+        if phishing_probability >= SMS_PHISHING_THRESHOLD
         else "suspicious"
         if phishing_probability >= SUSPICIOUS_THRESHOLD
         else "legitimate"

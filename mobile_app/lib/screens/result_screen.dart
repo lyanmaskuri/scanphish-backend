@@ -82,6 +82,17 @@ class ResultScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 const Text(
+                  "Automated screening can make mistakes. Do not enter passwords, OTPs, or payment details based only on this result.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                const Text(
                   "Extracted Text",
                   style: TextStyle(
                     fontSize: 18,
