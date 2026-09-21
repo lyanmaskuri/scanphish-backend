@@ -229,16 +229,44 @@ class _ResultScreenState extends State<ResultScreen> {
                       1,
                     );
                     final virustotal = u['virustotal'] as Map<String, dynamic>?;
-                    final virustotalSummary =
-                        virustotal?['status'] == 'available'
-                            ? 'VirusTotal: ${virustotal?['malicious'] ?? 0} malicious, ${virustotal?['suspicious'] ?? 0} suspicious'
-                            : null;
+                    final googleSafeBrowsing =
+                        u['google_safe_browsing'] as Map<String, dynamic>?;
+                    final externalSummaries = <String>[];
+                    if (virustotal?['status'] == 'available') {
+                      externalSummaries.add(
+                        'VirusTotal: ${virustotal?['malicious'] ?? 0} malicious, ${virustotal?['suspicious'] ?? 0} suspicious',
+                      );
+                    } else if (virustotal?['status'] == 'not_found') {
+                      externalSummaries.add('VirusTotal: No report found');
+                    } else if (virustotal?['status'] == 'unavailable') {
+                      externalSummaries.add('VirusTotal: Unavailable');
+                    } else if (virustotal?['status'] == 'not_configured') {
+                      externalSummaries.add('VirusTotal: Not configured');
+                    }
+                    if (googleSafeBrowsing?['status'] == 'available') {
+                      externalSummaries.add(
+                        googleSafeBrowsing?['is_threat'] == true
+                            ? 'Google Safe Browsing: Threat detected'
+                            : 'Google Safe Browsing: No known threat',
+                      );
+                    } else if (googleSafeBrowsing?['status'] ==
+                        'not_configured') {
+                      externalSummaries.add(
+                        'Google Safe Browsing: Not configured',
+                      );
+                    } else if (googleSafeBrowsing?['status'] ==
+                        'configuration_error') {
+                      externalSummaries.add(
+                        'Google Safe Browsing: Configuration error',
+                      );
+                    } else if (googleSafeBrowsing?['status'] == 'unavailable') {
+                      externalSummaries.add(
+                        'Google Safe Browsing: Unavailable',
+                      );
+                    }
                     final referenceChecks =
                         u['reference_checks'] as Map<String, dynamic>?;
                     final referenceNotes = <String>[];
-                    if (virustotal?['status'] == 'not_configured') {
-                      referenceNotes.add('VirusTotal not configured');
-                    }
                     if (referenceChecks?['shortened_url'] == true) {
                       referenceNotes.add('Shortened URL');
                     }
@@ -256,7 +284,7 @@ class _ResultScreenState extends State<ResultScreen> {
                               : 'Safe',
                       subtitle: [
                         '$conf% confidence',
-                        if (virustotalSummary != null) virustotalSummary,
+                        ...externalSummaries,
                         if (referenceSummary.isNotEmpty) referenceSummary,
                       ].join('\n'),
                     );
