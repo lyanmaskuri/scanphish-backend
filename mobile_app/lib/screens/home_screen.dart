@@ -6,6 +6,7 @@ import '../services/ocr_service.dart';
 import '../services/api_service.dart';
 import '../services/history_service.dart';
 import '../theme/app_theme.dart';
+import 'extracted_text_screen.dart';
 import 'result_screen.dart';
 import 'history_screen.dart';
 
@@ -103,12 +104,25 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      // Step 2: Send extracted text to backend for phishing classification
-      final result = await _apiService.scanText(extractedText);
+      setState(() => _isProcessing = false);
+      if (!mounted) return;
+
+      final confirmedText = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ExtractedTextScreen(extractedText: extractedText),
+        ),
+      );
+      if (confirmedText == null || confirmedText.trim().isEmpty) return;
+
+      setState(() => _isProcessing = true);
+
+      // Send the user-confirmed text to the backend for phishing classification.
+      final result = await _apiService.scanText(confirmedText.trim());
 
       //save the scan result to history
       await _historyService.saveScan(
-        content: extractedText,
+        content: confirmedText.trim(),
         verdict: result['overall_verdict'] ?? 'unknown',
         result: result,
       );
@@ -122,7 +136,10 @@ class _HomeScreenState extends State<HomeScreen> {
         context,
         MaterialPageRoute(
           builder:
-              (_) => ResultScreen(result: result, extractedText: extractedText),
+              (_) => ResultScreen(
+                result: result,
+                extractedText: confirmedText.trim(),
+              ),
         ),
       );
     } catch (e) {
