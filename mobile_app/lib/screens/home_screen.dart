@@ -59,10 +59,74 @@ class _HomeScreenState extends State<HomeScreen> {
     return normalized;
   }
 
+  Future<bool> _confirmCameraCapture() async {
+    final shouldCapture = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Get a clearer scan'),
+          content: const Text(
+            'Use bright, even light. Hold the phone parallel to the message, avoid glare and shadows, and keep all text inside the frame.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Open camera'),
+            ),
+          ],
+        );
+      },
+    );
+    return shouldCapture ?? false;
+  }
+
+  Future<String?> _editExtractedText(String text) async {
+    final controller = TextEditingController(text: text);
+    final editedText = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Check extracted text'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            minLines: 6,
+            maxLines: 12,
+            keyboardType: TextInputType.multiline,
+            decoration: const InputDecoration(
+              hintText: 'Correct any OCR mistakes before scanning',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text.trim()),
+              child: const Text('Scan text'),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    return editedText;
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     setState(() => _errorMessage = null);
 
     try {
+      if (source == ImageSource.camera && !await _confirmCameraCapture()) {
+        return;
+      }
+
       final XFile? pickedFile = await _picker.pickImage(
         source: source,
         maxWidth: 2400,
@@ -98,17 +162,23 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() {
           _isProcessing = false;
           _errorMessage =
-              "No text detected in this image. Try a clearer screenshot.";
+              "No readable text found. Retake it in brighter, even light with the phone parallel to the message.";
         });
         return;
       }
 
+      final confirmedText = await _editExtractedText(extractedText);
+      if (confirmedText == null || confirmedText.isEmpty) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+
       // Step 2: Send extracted text to backend for phishing classification
-      final result = await _apiService.scanText(extractedText);
+      final result = await _apiService.scanText(confirmedText);
 
       //save the scan result to history
       await _historyService.saveScan(
-        content: extractedText,
+        content: confirmedText,
         verdict: result['overall_verdict'] ?? 'unknown',
         result: result,
       );
@@ -122,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
         context,
         MaterialPageRoute(
           builder:
-              (_) => ResultScreen(result: result, extractedText: extractedText),
+              (_) => ResultScreen(result: result, extractedText: confirmedText),
         ),
       );
     } catch (e) {
