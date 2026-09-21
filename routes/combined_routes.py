@@ -76,7 +76,7 @@ MALFORMED_URL_SCHEME = re.compile(
 )
 
 SPACED_URL_SCHEME = re.compile(
-    r"(https?)\s*:\s*/\s*/",
+    r"(https?)\s*:\s*/\s*/?\s*",
     re.IGNORECASE,
 )
 

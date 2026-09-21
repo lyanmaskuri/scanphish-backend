@@ -36,7 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
       r'(https?)\s*:\s*[|Il!1]\s*/\s*/?',
       caseSensitive: false,
     );
-    final spacedScheme = RegExp(r'(https?)\s*:\s*/\s*/', caseSensitive: false);
+    final spacedScheme = RegExp(
+      r'(https?)\s*:\s*/\s*/?\s*',
+      caseSensitive: false,
+    );
     final urlFragmentBreak = RegExp(
       r'(https?://[^\s]+)\s+([A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?:/[^\s]*)?)',
       caseSensitive: false,
