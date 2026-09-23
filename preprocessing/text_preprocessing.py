@@ -19,6 +19,9 @@ def preprocess_text(text):
     # Convert to lowercase
     text = text.lower()
 
+    # Normalize OCR line breaks and repeated whitespace
+    text = re.sub(r"\s+", " ", text).strip()
+
     # Remove URLs
     text = re.sub(r"http\S+|www\S+", "", text)
 
