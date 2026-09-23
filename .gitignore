@@ -3,6 +3,7 @@ env/
 __pycache__/
 *.pyc
 datasets/
+dataset/
 model_backup/
 .env
 
