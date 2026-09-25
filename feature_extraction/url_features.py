@@ -3,14 +3,34 @@ import ipaddress
 from urllib.parse import urlparse
 
 TRUSTED_DOMAINS = {
+    # Big tech & social
     "apple.com",
     "facebook.com",
     "google.com",
+    "instagram.com",
     "linkedin.com",
     "microsoft.com",
-    "paypal.com",
+    "twitter.com",
+    "x.com",
     "wikipedia.org",
     "youtube.com",
+    "github.com",
+    "amazon.com",
+    # Finance & payments
+    "paypal.com",
+    "stripe.com",
+    "visa.com",
+    "mastercard.com",
+    # Cloud / email delivery infra (links commonly appear in legitimate notifications)
+    "amazonaws.com",
+    "googleusercontent.com",
+    "sendgrid.net",
+    "mailchimp.com",
+    # Common e-commerce & services
+    "ebay.com",
+    "shopify.com",
+    "netflix.com",
+    "spotify.com",
 }
 
 

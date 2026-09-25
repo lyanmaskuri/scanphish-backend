@@ -48,7 +48,9 @@ URL_FEATURE_NAMES = [
 ]
 
 PHISHING_THRESHOLD = 0.80
-SUSPICIOUS_THRESHOLD = 0.35
+# Raised from 0.35 — the original value was too sensitive and flagged many
+# normal long URLs (e.g. with tracking query strings) as suspicious.
+SUSPICIOUS_THRESHOLD = 0.50
 SMS_PHISHING_THRESHOLD = 0.5595505833625793
 
 
@@ -304,7 +306,18 @@ def scan():
         # =========================
 
         any_url_phishing = any(
-            result["is_phishing"]
+            # A local-only phishing call is downgraded if both external APIs
+            # are available and both report the URL as clean.
+            (
+                result["is_phishing"]
+                and not (
+                    result.get("virustotal", {}).get("status") == "available"
+                    and not result.get("virustotal", {}).get("is_malicious", False)
+                    and result.get("google_safe_browsing", {}).get("status") == "available"
+                    and not result.get("google_safe_browsing", {}).get("is_threat", False)
+                )
+            )
+            or result.get("virustotal", {}).get("is_malicious", False)
             or result.get("google_safe_browsing", {}).get("is_threat", False)
             for result in url_results
         )
@@ -313,11 +326,14 @@ def scan():
             for result in url_results
         ) or text_result["is_suspicious"]
 
+        # Text-only phishing (no suspicious URLs) produces "suspicious", not
+        # "phishing". The hardest verdict requires a URL signal or both the
+        # text model and at least one other suspicious signal agreeing.
         overall_verdict = (
             "phishing"
-            if any_url_phishing or text_result["is_phishing"]
+            if any_url_phishing or (text_result["is_phishing"] and any_suspicious)
             else "suspicious"
-            if any_suspicious
+            if text_result["is_phishing"] or any_suspicious
             else "legitimate"
         )
         uncertainty_warning = (
