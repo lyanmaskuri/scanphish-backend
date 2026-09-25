@@ -197,7 +197,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SizedBox(height: 6),
             Text(
-              "Checking text and links",
+              "Checking text and links\n(may take up to 60s on first scan)",
+              textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white60),
             ),
           ],

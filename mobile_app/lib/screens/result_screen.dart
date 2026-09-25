@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/api_service.dart';
+import '../services/history_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/detail_row.dart';
 
@@ -19,11 +21,18 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   late final TextEditingController _textController;
+  late Map<String, dynamic> _result;
   bool _isEditingText = false;
+  bool _isRescanning = false;
+  String? _rescanError;
+
+  final _apiService = ApiService();
+  final _historyService = HistoryService();
 
   @override
   void initState() {
     super.initState();
+    _result = widget.result;
     _textController = TextEditingController(text: widget.extractedText);
   }
 
@@ -33,9 +42,40 @@ class _ResultScreenState extends State<ResultScreen> {
     super.dispose();
   }
 
+  Future<void> _rescan() async {
+    final text = _textController.text.trim();
+    if (text.isEmpty) return;
+
+    setState(() {
+      _isEditingText = false;
+      _isRescanning = true;
+      _rescanError = null;
+    });
+
+    try {
+      final newResult = await _apiService.scanText(text);
+      await _historyService.saveScan(
+        content: text,
+        verdict: newResult['overall_verdict'] ?? 'unknown',
+        result: newResult,
+      );
+      if (!mounted) return;
+      setState(() {
+        _result = newResult;
+        _isRescanning = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isRescanning = false;
+        _rescanError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final result = widget.result;
+    final result = _result;
     final verdict = result['overall_verdict'] ?? 'unknown';
     final isPhishing = verdict == 'phishing';
     final isSuspicious = verdict == 'suspicious';
@@ -134,6 +174,21 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                if (_rescanError != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.danger),
+                    ),
+                    child: Text(
+                      _rescanError!,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -145,17 +200,31 @@ class _ResultScreenState extends State<ResultScreen> {
                         color: Colors.white70,
                       ),
                     ),
-                    IconButton(
-                      tooltip: _isEditingText ? 'Save text' : 'Edit text',
-                      onPressed: () {
-                        setState(() => _isEditingText = !_isEditingText);
-                      },
-                      icon: Icon(
-                        _isEditingText
-                            ? Icons.check_rounded
-                            : Icons.edit_outlined,
+                    if (_isRescanning)
+                      const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primaryBright,
+                          ),
+                        ),
+                      )
+                    else if (_isEditingText)
+                      // Confirm edit — triggers a fresh scan with corrected text
+                      IconButton(
+                        tooltip: 'Re-scan with edited text',
+                        onPressed: _rescan,
+                        icon: const Icon(Icons.check_rounded),
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'Edit text',
+                        onPressed: () => setState(() => _isEditingText = true),
+                        icon: const Icon(Icons.edit_outlined),
                       ),
-                    ),
                   ],
                 ),
                 Container(

@@ -18,15 +18,17 @@ class HistoryService {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  /// Saves a scan result to history.
+  /// Silently skips if the user is not logged in — this must never
+  /// throw and block the result screen from being shown.
   Future<void> saveScan({
     required String content,
     required String verdict,
     required Map<String, dynamic> result,
   }) async {
     final user = _supabase.auth.currentUser;
-    if (user == null) {
-      throw Exception("User not logged in");
-    }
+    if (user == null) return;
+
     await _supabase.from('scan_history').insert({
       'user_id': user.id,
       'content': content,
