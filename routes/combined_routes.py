@@ -113,7 +113,18 @@ def extract_urls(text):
         # Remove whitespace/newlines inserted by OCR
         url = re.sub(r"\s+", "", url)
 
-        # Remove common punctuation accidentally captured
+        # Fix common OCR character substitutions inside URLs
+        # Comma misread as dot in domain/path (e.g. google,com -> google.com)
+        url = re.sub(r"(?<=[A-Za-z0-9]),(?=[A-Za-z0-9])", ".", url)
+        # Backslash misread as forward slash
+        url = url.replace("\\", "/")
+        # Middle dot / interpunct misread as dot
+        url = url.replace("\u00b7", ".").replace("\u2022", ".")
+        # Pipe or exclamation misread as slash after scheme (already handled
+        # by MALFORMED_URL_SCHEME but catch any that slipped through)
+        url = re.sub(r"(?<=https?://[^\s]{0,200})[|!](?=[^\s])", "/", url)
+
+        # Remove common punctuation accidentally captured at the end
         url = url.rstrip(".,!?;:)]}\"'")
 
         if url and url not in cleaned_urls:
