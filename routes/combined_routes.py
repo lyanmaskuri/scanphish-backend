@@ -51,7 +51,7 @@ PHISHING_THRESHOLD = 0.80
 # Raised from 0.35 — the original value was too sensitive and flagged many
 # normal long URLs (e.g. with tracking query strings) as suspicious.
 SUSPICIOUS_THRESHOLD = 0.50
-SMS_PHISHING_THRESHOLD = 0.5595505833625793
+SMS_PHISHING_THRESHOLD = 0.75
 
 
 # =========================
