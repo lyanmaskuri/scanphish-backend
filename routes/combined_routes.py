@@ -340,17 +340,18 @@ def scan():
             or result.get("google_safe_browsing", {}).get("is_threat", False)
             for result in url_results
         )
-        any_suspicious = any(
+        any_url_suspicious = any(
             result["is_suspicious"]
             for result in url_results
-        ) or text_result["is_suspicious"]
+        )
+        any_suspicious = any_url_suspicious or text_result["is_suspicious"]
 
         # Text-only phishing (no suspicious URLs) produces "suspicious", not
         # "phishing". The hardest verdict requires a URL signal or both the
         # text model and at least one other suspicious signal agreeing.
         overall_verdict = (
             "phishing"
-            if any_url_phishing or (text_result["is_phishing"] and any_suspicious)
+            if any_url_phishing or (text_result["is_phishing"] and any_url_suspicious)
             else "suspicious"
             if text_result["is_phishing"] or any_suspicious
             else "legitimate"
