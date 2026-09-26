@@ -174,14 +174,33 @@ def analyze_url(url):
     phishing_probability = float(
         probability[list(url_model.classes_).index(1)]
     )
-    verdict = (
+    local_verdict = (
         "phishing"
         if phishing_probability >= PHISHING_THRESHOLD
         else "suspicious"
         if phishing_probability >= SUSPICIOUS_THRESHOLD
         else "legitimate"
     )
-    local_is_phishing = verdict == "phishing"
+    local_is_phishing = local_verdict == "phishing"
+
+    # Downgrade ML verdict when both external APIs are available and clean.
+    vt_clean = (
+        virustotal.get("status") == "available"
+        and not virustotal.get("is_malicious", False)
+    )
+    gsb_clean = (
+        google_safe_browsing.get("status") == "available"
+        and not google_safe_browsing.get("is_threat", False)
+    )
+    both_external_clean = vt_clean and gsb_clean
+
+    if local_verdict == "phishing" and both_external_clean:
+        verdict = "suspicious"
+    elif local_verdict == "suspicious" and both_external_clean:
+        verdict = "legitimate"
+    else:
+        verdict = local_verdict
+
     uncertainty_warning = (
         "This result is uncertain. Verify through the official website or "
         "contact the organization directly."
@@ -191,7 +210,7 @@ def analyze_url(url):
 
     return {
         "url": url,
-        "is_phishing": bool(local_is_phishing),
+        "is_phishing": verdict == "phishing",
         "is_suspicious": verdict != "legitimate",
         "verdict": verdict,
         "local_is_phishing": bool(local_is_phishing),
