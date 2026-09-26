@@ -120,9 +120,12 @@ def extract_urls(text):
         url = url.replace("\\", "/")
         # Middle dot / interpunct misread as dot
         url = url.replace("\u00b7", ".").replace("\u2022", ".")
-        # Pipe or exclamation misread as slash after scheme (already handled
-        # by MALFORMED_URL_SCHEME but catch any that slipped through)
-        url = re.sub(r"(?<=https?://[^\s]{0,200})[|!](?=[^\s])", "/", url)
+        # Pipe misread as slash in URL path (e.g. google.com|path -> google.com/path)
+        # Only replace pipe after the scheme+domain portion to avoid touching
+        # the scheme (already handled by MALFORMED_URL_SCHEME)
+        url = re.sub(r"(?<=https?://[^/\s]{3,})\|", "/", url)
+        # Pipe or exclamation misread as slash inside path segments
+        url = re.sub(r"(?<=https?://[^\s]{0,200})[!](?=[^\s])", "/", url)
 
         # Remove common punctuation accidentally captured at the end
         url = url.rstrip(".,!?;:)]}\"'")
