@@ -45,10 +45,26 @@ class _HomeScreenState extends State<HomeScreen> {
       r'(https?://[^\s]+)\s+([A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?:/[^\s]*)?)',
       caseSensitive: false,
     );
+    // Comma misread as dot between alphanumeric characters inside a URL
+    final commaAsDot = RegExp(r'(?<=[A-Za-z0-9]),(?=[A-Za-z0-9])');
+    // Pipe misread as slash after the domain or inside path segments
+    final pipeAsSlash = RegExp(r'\|');
 
     var normalized = text
         .replaceAllMapped(malformedScheme, (match) => '${match.group(1)}://')
-        .replaceAllMapped(spacedScheme, (match) => '${match.group(1)}://');
+        .replaceAllMapped(spacedScheme, (match) => '${match.group(1)}://')
+        // Backslash misread as forward slash
+        .replaceAll(r'\', '/')
+        // Middle dot / bullet misread as dot
+        .replaceAll('\u00b7', '.')
+        .replaceAll('\u2022', '.');
+    // Fix comma-as-dot and pipe-as-slash only inside URLs
+    normalized = normalized.replaceAllMapped(
+      RegExp(r'https?://[^\s]+', caseSensitive: false),
+      (match) => match.group(0)!
+          .replaceAllMapped(commaAsDot, (_) => '.')
+          .replaceAllMapped(pipeAsSlash, (_) => '/'),
+    );
     String? previous;
     while (normalized != previous) {
       previous = normalized;

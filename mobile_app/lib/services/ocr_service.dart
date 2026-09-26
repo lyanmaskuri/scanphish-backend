@@ -12,7 +12,19 @@ class OcrService {
     final RecognizedText recognizedText = await _textRecognizer.processImage(
       inputImage,
     );
-    return recognizedText.text.trim();
+    return _normalizeSpacing(recognizedText.text);
+  }
+
+  /// Cleans up OCR spacing issues:
+  /// - Collapses multiple blank lines into one
+  /// - Removes trailing spaces from each line
+  String _normalizeSpacing(String text) {
+    return text
+        .split('\n')
+        .map((line) => line.trimRight())
+        .join('\n')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
   }
 
   void dispose() {
