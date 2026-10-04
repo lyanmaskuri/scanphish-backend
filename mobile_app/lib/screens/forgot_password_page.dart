@@ -25,6 +25,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(
         emailController.text.trim(),
+        redirectTo: 'scanphish://reset-password',
       );
 
       if (!mounted) return;
