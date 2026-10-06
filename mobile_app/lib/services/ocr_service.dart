@@ -16,15 +16,30 @@ class OcrService {
   }
 
   /// Cleans up OCR spacing issues:
+  /// - Collapses multiple spaces within a line into one
+  /// - Removes leading/trailing spaces from each line
+  /// - Joins non-empty consecutive lines into a single line (OCR line breaks)
   /// - Collapses multiple blank lines into one
-  /// - Removes trailing spaces from each line
   String _normalizeSpacing(String text) {
-    return text
-        .split('\n')
-        .map((line) => line.trimRight())
-        .join('\n')
-        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-        .trim();
+    final lines = text.split('\n').map((l) => l.trim().replaceAll(RegExp(r' {2,}'), ' ')).toList();
+
+    final buffer = StringBuffer();
+    String pending = '';
+
+    for (final line in lines) {
+      if (line.isEmpty) {
+        if (pending.isNotEmpty) {
+          buffer.writeln(pending);
+          pending = '';
+        }
+        buffer.writeln();
+      } else {
+        pending = pending.isEmpty ? line : '$pending $line';
+      }
+    }
+    if (pending.isNotEmpty) buffer.write(pending);
+
+    return buffer.toString().replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
   }
 
   void dispose() {

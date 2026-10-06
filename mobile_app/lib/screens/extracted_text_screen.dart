@@ -37,8 +37,9 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Review Extracted Text')),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -46,44 +47,71 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
                 'Check the text before scanning',
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               ),
+
               const SizedBox(height: 4),
+
               const Text(
                 'Correct any OCR mistakes, then start the phishing scan.',
                 style: TextStyle(color: Colors.white70, fontSize: 12),
               ),
+
               const SizedBox(height: 8),
-              Flexible(
-                child: TextField(
-                  controller: _textController,
-                  minLines: 5,
-                  maxLines: 10,
-                  textAlignVertical: TextAlignVertical.top,
-                  keyboardType: TextInputType.multiline,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    height: 1.25,
+
+              TextField(
+                controller: _textController,
+                minLines: 12,
+                maxLines: 20,
+                textAlignVertical: TextAlignVertical.top,
+                keyboardType: TextInputType.multiline,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Extracted text will appear here',
+                  hintStyle: const TextStyle(
+                    color: Colors.white38,
+                    fontSize: 13,
                   ),
-                  decoration: InputDecoration(
-                    hintText: 'Extracted text will appear here',
-                    contentPadding: const EdgeInsets.all(10),
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                  contentPadding: const EdgeInsets.all(12),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+
+              const SizedBox(height: 12),
+
               ElevatedButton.icon(
                 onPressed: _startScan,
                 icon: const Icon(Icons.search_rounded),
                 label: const Text('Start Scan'),
                 style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
+              ),
+
+              // Extra space supaya keyboard tak menutup button
+              SizedBox(
+                height: MediaQuery.of(context).viewInsets.bottom > 0 ? 20 : 0,
               ),
             ],
           ),
