@@ -1,7 +1,7 @@
 """Blacklist table backed by SQLite.
 
 Stores URLs known to be phishing, imported from trusted feeds
-(OpenPhish, PhishTank). Used by analyze_url() before the ML model runs.
+(OpenPhish). Used by analyze_url() before the ML model runs.
 """
 
 import os
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS blacklist (
     url         TEXT NOT NULL UNIQUE,   -- normalized full URL
     domain      TEXT NOT NULL,          -- host without 'www.'
     domain_only INTEGER NOT NULL DEFAULT 0,  -- 1 = whole domain is blacklisted
-    source      TEXT,                   -- 'OpenPhish', 'PhishTank', ...
+    source      TEXT,                   -- 'OpenPhish', ...
     added_at    TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_blacklist_domain ON blacklist(domain);
