@@ -3,6 +3,7 @@ import joblib
 import pandas as pd
 
 from feature_extraction.url_features import extract_url_features, is_trusted_domain
+from services.blacklist_service import lookup as blacklist_lookup
 
 
 url_bp = Blueprint("url_bp", __name__)
@@ -35,6 +36,24 @@ def predict_url():
                 "prediction": 0,
                 "confidence": 1.0,
                 "probabilities": {"0": 1.0, "1": 0.0}
+            })
+
+        # Check blacklist table
+        try:
+            blacklist_hit = blacklist_lookup(url)
+        except Exception:
+            blacklist_hit = None
+
+        if blacklist_hit:
+            return jsonify({
+                "url": url,
+                "prediction": 1,
+                "confidence": 1.0,
+                "probabilities": {"0": 0.0, "1": 1.0},
+                "blacklist": {
+                    "matched": True,
+                    "source": blacklist_hit["source"]
+                }
             })
 
         # Extract features

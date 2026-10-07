@@ -6,8 +6,7 @@ import pandas as pd
 
 from feature_extraction.url_features import extract_url_features, is_trusted_domain
 from preprocessing.text_preprocessing import preprocess_text
-from services.google_safe_browsing_service import lookup_url as lookup_google_safe_browsing
-from services.virustotal_service import lookup_url
+from services.blacklist_service import lookup as blacklist_lookup
 
 
 combined_bp = Blueprint("combined_bp", __name__)
@@ -141,8 +140,6 @@ def extract_urls(text):
 
 def analyze_url(url):
 
-    virustotal = lookup_url(url)
-    google_safe_browsing = lookup_google_safe_browsing(url)
     shortened_url = re.match(
         r"https?://(?:www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly)(?:/|$)",
         url,
@@ -158,12 +155,35 @@ def analyze_url(url):
             "local_is_phishing": False,
             "risk_score": 0.0,
             "confidence": 1.0,
-            "virustotal": virustotal,
-            "google_safe_browsing": google_safe_browsing,
             "reference_checks": {
                 "https": url.lower().startswith("https://"),
                 "shortened_url": shortened_url,
-                "google_safe_browsing": google_safe_browsing["status"],
+                "domain_age": "not_configured",
+            },
+        }
+
+    # Check blacklist table (known phishing URLs from trusted feeds)
+    try:
+        blacklist_hit = blacklist_lookup(url)
+    except Exception:
+        blacklist_hit = None
+
+    if blacklist_hit:
+        return {
+            "url": url,
+            "is_phishing": True,
+            "is_suspicious": True,
+            "verdict": "phishing",
+            "local_is_phishing": True,
+            "risk_score": 1.0,
+            "confidence": 1.0,
+            "blacklist": {
+                "matched": True,
+                "source": blacklist_hit["source"],
+            },
+            "reference_checks": {
+                "https": url.lower().startswith("https://"),
+                "shortened_url": shortened_url,
                 "domain_age": "not_configured",
             },
         }
@@ -196,23 +216,7 @@ def analyze_url(url):
     )
     local_is_phishing = local_verdict == "phishing"
 
-    # Downgrade ML verdict when both external APIs are available and clean.
-    vt_clean = (
-        virustotal.get("status") == "available"
-        and not virustotal.get("is_malicious", False)
-    )
-    gsb_clean = (
-        google_safe_browsing.get("status") == "available"
-        and not google_safe_browsing.get("is_threat", False)
-    )
-    both_external_clean = vt_clean and gsb_clean
-
-    if local_verdict == "phishing" and both_external_clean:
-        verdict = "suspicious"
-    elif local_verdict == "suspicious" and both_external_clean:
-        verdict = "legitimate"
-    else:
-        verdict = local_verdict
+    verdict = local_verdict
 
     uncertainty_warning = (
         "This result is uncertain. Verify through the official website or "
@@ -230,12 +234,9 @@ def analyze_url(url):
         "risk_score": phishing_probability,
         "confidence": float(max(probability)),
         "uncertainty_warning": uncertainty_warning,
-        "virustotal": virustotal,
-        "google_safe_browsing": google_safe_browsing,
         "reference_checks": {
             "https": url.lower().startswith("https://"),
             "shortened_url": shortened_url,
-            "google_safe_browsing": google_safe_browsing["status"],
             "domain_age": "not_configured",
         },
     }
@@ -330,7 +331,18 @@ def scan():
         # 2. Analyze full message
         # =========================
 
-        text_result = analyze_text(raw_text)
+        # If the message is only links (no other words), skip text analysis.
+        has_message_text = bool(
+            re.search(r"[A-Za-z0-9]", URL_REGEX.sub("", raw_text))
+        )
+
+        if has_message_text or not found_urls:
+            text_result = analyze_text(raw_text)
+        else:
+            text_result = {
+                "is_phishing": False,
+                "is_suspicious": False,
+            }
 
 
         # =========================
@@ -338,19 +350,7 @@ def scan():
         # =========================
 
         any_url_phishing = any(
-            # A local-only phishing call is downgraded if both external APIs
-            # are available and both report the URL as clean.
-            (
-                result["is_phishing"]
-                and not (
-                    result.get("virustotal", {}).get("status") == "available"
-                    and not result.get("virustotal", {}).get("is_malicious", False)
-                    and result.get("google_safe_browsing", {}).get("status") == "available"
-                    and not result.get("google_safe_browsing", {}).get("is_threat", False)
-                )
-            )
-            or result.get("virustotal", {}).get("is_malicious", False)
-            or result.get("google_safe_browsing", {}).get("is_threat", False)
+            result["is_phishing"]
             for result in url_results
         )
         any_url_suspicious = any(
@@ -387,7 +387,7 @@ def scan():
 
             "urls_found": url_results,
 
-            "text_analysis": text_result,
+            "text_analysis": text_result if (has_message_text or not found_urls) else None,
 
             "overall_verdict": overall_verdict,
 

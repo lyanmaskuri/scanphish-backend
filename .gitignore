@@ -6,6 +6,7 @@ datasets/
 dataset/
 model_backup/
 .env
+data/*.db
 
 # Python and editor artifacts
 .venv/
