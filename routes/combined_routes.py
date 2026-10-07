@@ -69,7 +69,10 @@ SMS_PHISHING_THRESHOLD = 0.75
 # https://secure-account-verification.com
 #
 
-URL_REGEX = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+URL_REGEX = re.compile(
+    r"(?:https?://[^\s]+|(?:(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,})(?:/[^\s]*)?)",
+    re.IGNORECASE,
+)
 
 MALFORMED_URL_SCHEME = re.compile(
     r"(https?)\s*:\s*[|Il!1]\s*/\s*/?",
