@@ -3,34 +3,96 @@ import ipaddress
 from urllib.parse import urlparse
 
 TRUSTED_DOMAINS = {
-    # Big tech & social
+    # Big tech, search & OS
     "apple.com",
-    "facebook.com",
     "google.com",
-    "instagram.com",
-    "linkedin.com",
     "microsoft.com",
+    "yahoo.com",
+    "bing.com",
+    "github.com",
+    "gitlab.com",
+    "wikipedia.org",
+    "adobe.com",
+    "openai.com",
+    "cloudflare.com",
+
+    # Social media & messaging
+    "facebook.com",
+    "instagram.com",
+    "threads.net",
+    "linkedin.com",
     "twitter.com",
     "x.com",
-    "wikipedia.org",
+    "reddit.com",
+    "tiktok.com",
+    "snapchat.com",
+    "pinterest.com",
+    "tumblr.com",
+    "whatsapp.com",
+    "telegram.org",
+    "discord.com",
+    "signal.org",
+
+    # Gaming & entertainment
+    "roblox.com",
+    "steampowered.com",
+    "steamcommunity.com",
+    "epicgames.com",
+    "riotgames.com",
+    "playstation.com",
+    "xbox.com",
+    "nintendo.com",
+    "ea.com",
+    "blizzard.com",
+    "minecraft.net",
+    "twitch.tv",
     "youtube.com",
-    "github.com",
+    "netflix.com",
+    "spotify.com",
+    "disneyplus.com",
+    "hulu.com",
+
+    # E-commerce & shopping
     "amazon.com",
-    # Finance & payments
+    "ebay.com",
+    "shopify.com",
+    "walmart.com",
+    "target.com",
+    "aliexpress.com",
+    "alibaba.com",
+    "shopee.com",
+    "shopee.com.my",
+    "lazada.com",
+    "lazada.com.my",
+
+    # Finance, banking & payments
     "paypal.com",
     "stripe.com",
     "visa.com",
     "mastercard.com",
-    # Cloud / email delivery infra (links commonly appear in legitimate notifications)
+    "americanexpress.com",
+    "maybank2u.com.my",
+    "cimbclicks.com.my",
+    "rhbgroup.com",
+    "publicbank.com.my",
+    "touchngo.com.my",
+
+    # Productivity, work & communication
+    "zoom.us",
+    "slack.com",
+    "dropbox.com",
+    "notion.so",
+    "canva.com",
+    "figma.com",
+    "medium.com",
+    "quora.com",
+    "stackoverflow.com",
+
+    # Cloud & email delivery infra
     "amazonaws.com",
     "googleusercontent.com",
     "sendgrid.net",
     "mailchimp.com",
-    # Common e-commerce & services
-    "ebay.com",
-    "shopify.com",
-    "netflix.com",
-    "spotify.com",
 }
 
 
