@@ -348,9 +348,23 @@ def scan():
             }
 
 
-        # =========================
-        # 3. Combine results
-        # =========================
+        # Check if all detected URLs belong to verified trusted domains
+        all_urls_trusted = (
+            bool(found_urls)
+            and all(
+                is_trusted_domain(result["url"]) and not result["is_phishing"]
+                for result in url_results
+            )
+        )
+
+        # If every link in the message points to an officially trusted domain
+        # (e.g. Google, Apple, Microsoft, Roblox), security phrasing
+        # ("detected new sign-in", "security activity") is characteristic of
+        # genuine automated service alerts rather than phishing lures.
+        if all_urls_trusted and text_result:
+            text_result["is_phishing"] = False
+            text_result["is_suspicious"] = False
+            text_result["verdict"] = "legitimate"
 
         any_url_phishing = any(
             result["is_phishing"]
