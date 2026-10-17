@@ -11,6 +11,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   final HistoryService _historyService = HistoryService();
   late Future<List<Map<String, dynamic>>> _scans;
+  final Set<dynamic> _deletedIds = {};
 
   @override
   void initState() {
@@ -19,7 +20,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   void _reload() {
-    setState(() => _scans = _historyService.getScans());
+    setState(() {
+      _deletedIds.clear();
+      _scans = _historyService.getScans();
+    });
+  }
+
+  Future<void> _deleteScan(dynamic id) async {
+    setState(() => _deletedIds.add(id));
+    try {
+      await _historyService.deleteScan(id);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _deletedIds.remove(id));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not delete scan. Try again.')),
+      );
+    }
   }
 
   @override
@@ -58,7 +75,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
             );
           }
 
-          final scans = snapshot.data ?? [];
+          final scans =
+              (snapshot.data ?? [])
+                  .where((s) => !_deletedIds.contains(s['id']))
+                  .toList();
           if (scans.isEmpty) {
             return const Center(
               child: Text(
@@ -84,7 +104,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 final content = scan['content']?.toString() ?? '';
                 final createdAt = scan['created_at']?.toString();
 
-                return ListTile(
+                final tile = ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                   visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
@@ -115,6 +135,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 : createdAt,
                             style: const TextStyle(color: Colors.white60),
                           ),
+                );
+
+                final id = scan['id'];
+                if (id == null) return tile;
+
+                return Dismissible(
+                  key: ValueKey(id),
+                  direction: DismissDirection.endToStart,
+                  onDismissed: (_) => _deleteScan(id),
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  child: tile,
                 );
               },
             ),

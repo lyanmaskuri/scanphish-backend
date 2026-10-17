@@ -92,6 +92,10 @@ class _ResultScreenState extends State<ResultScreen> {
     final textAnalysis = result['text_analysis'] as Map<String, dynamic>?;
     final urlsFound = (result['urls_found'] as List?) ?? [];
     final uncertaintyWarning = result['uncertainty_warning']?.toString();
+    // True when the text has anything besides links (letters/digits).
+    final hasMessageText = _textController.text
+        .replaceAll(RegExp(r'https?://\S+', caseSensitive: false), '')
+        .contains(RegExp(r'[A-Za-z0-9]'));
 
     return Scaffold(
       appBar: AppBar(
@@ -265,7 +269,7 @@ class _ResultScreenState extends State<ResultScreen> {
                           ),
                 ),
                 const SizedBox(height: 16),
-                if (textAnalysis != null) ...[
+                if (textAnalysis != null && hasMessageText) ...[
                   DetailRow(
                     label: 'Message content analysis',
                     status:
@@ -297,42 +301,6 @@ class _ResultScreenState extends State<ResultScreen> {
                     final conf = ((u['confidence'] ?? 0) * 100).toStringAsFixed(
                       1,
                     );
-                    final virustotal = u['virustotal'] as Map<String, dynamic>?;
-                    final googleSafeBrowsing =
-                        u['google_safe_browsing'] as Map<String, dynamic>?;
-                    final externalSummaries = <String>[];
-                    if (virustotal?['status'] == 'available') {
-                      externalSummaries.add(
-                        'VirusTotal: ${virustotal?['malicious'] ?? 0} malicious, ${virustotal?['suspicious'] ?? 0} suspicious',
-                      );
-                    } else if (virustotal?['status'] == 'not_found') {
-                      externalSummaries.add('VirusTotal: No report found');
-                    } else if (virustotal?['status'] == 'unavailable') {
-                      externalSummaries.add('VirusTotal: Unavailable');
-                    } else if (virustotal?['status'] == 'not_configured') {
-                      externalSummaries.add('VirusTotal: Not configured');
-                    }
-                    if (googleSafeBrowsing?['status'] == 'available') {
-                      externalSummaries.add(
-                        googleSafeBrowsing?['is_threat'] == true
-                            ? 'Google Safe Browsing: Threat detected'
-                            : 'Google Safe Browsing: No known threat',
-                      );
-                    } else if (googleSafeBrowsing?['status'] ==
-                        'not_configured') {
-                      externalSummaries.add(
-                        'Google Safe Browsing: Not configured',
-                      );
-                    } else if (googleSafeBrowsing?['status'] ==
-                        'configuration_error') {
-                      externalSummaries.add(
-                        'Google Safe Browsing: Configuration error',
-                      );
-                    } else if (googleSafeBrowsing?['status'] == 'unavailable') {
-                      externalSummaries.add(
-                        'Google Safe Browsing: Unavailable',
-                      );
-                    }
                     final referenceChecks =
                         u['reference_checks'] as Map<String, dynamic>?;
                     final referenceNotes = <String>[];
@@ -353,7 +321,6 @@ class _ResultScreenState extends State<ResultScreen> {
                               : 'Safe',
                       subtitle: [
                         '$conf% confidence',
-                        ...externalSummaries,
                         if (referenceSummary.isNotEmpty) referenceSummary,
                       ].join('\n'),
                     );

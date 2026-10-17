@@ -18,6 +18,20 @@ class HistoryService {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  /// Deletes a single scan belonging to the current user.
+  Future<void> deleteScan(dynamic id) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) {
+      throw Exception("User not logged in");
+    }
+
+    await _supabase
+        .from('scan_history')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', user.id);
+  }
+
   /// Saves a scan result to history.
   /// Silently skips if the user is not logged in — this must never
   /// throw and block the result screen from being shown.
