@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/history_service.dart';
+import '../theme/app_theme.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -83,7 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             return const Center(
               child: Text(
                 'No scan history yet.',
-                style: TextStyle(fontSize: 14, color: Colors.white70),
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
             );
           }
@@ -104,37 +105,47 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 final content = scan['content']?.toString() ?? '';
                 final createdAt = scan['created_at']?.toString();
 
-                final tile = ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                  visualDensity: VisualDensity.compact,
-                  shape: RoundedRectangleBorder(
+                final tile = Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
                   ),
-                  tileColor: Colors.white.withValues(alpha: 0.06),
-                  leading: Icon(
-                    isPhishing
-                        ? Icons.warning_amber_rounded
-                        : Icons.check_circle_outline,
-                    color: isPhishing ? Colors.redAccent : Colors.greenAccent,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    visualDensity: VisualDensity.compact,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    leading: Icon(
+                      isPhishing
+                          ? Icons.warning_amber_rounded
+                          : Icons.check_circle_outline,
+                      color: isPhishing ? AppColors.danger : AppColors.safe,
+                    ),
+                    title: Text(
+                      verdict.toUpperCase(),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: isPhishing ? AppColors.danger : AppColors.safe,
+                      ),
+                    ),
+                    subtitle: Text(
+                      content,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.textPrimary),
+                    ),
+                    trailing:
+                        createdAt == null
+                            ? null
+                            : Text(
+                              createdAt.length >= 10
+                                  ? createdAt.substring(0, 10)
+                                  : createdAt,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            ),
                   ),
-                  title: Text(
-                    verdict.toUpperCase(),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    content,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing:
-                      createdAt == null
-                          ? null
-                          : Text(
-                            createdAt.length >= 10
-                                ? createdAt.substring(0, 10)
-                                : createdAt,
-                            style: const TextStyle(color: Colors.white60),
-                          ),
                 );
 
                 final id = scan['id'];

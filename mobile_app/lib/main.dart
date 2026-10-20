@@ -10,7 +10,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
     url: 'https://zilavlrjmyogqwwlwxqd.supabase.co',
-    anonKey: 'sb_publishable_KxcMzuljS15cpNKhuV5bnw__jym08jD',
+    publishableKey: 'sb_publishable_KxcMzuljS15cpNKhuV5bnw__jym08jD',
   );
   runApp(const ScanPhishApp());
 }

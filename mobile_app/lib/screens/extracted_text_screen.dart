@@ -45,14 +45,18 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
             children: [
               const Text(
                 'Check the text before scanning',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
 
               const SizedBox(height: 4),
 
               const Text(
                 'Correct any OCR mistakes, then start the phishing scan.',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
 
               const SizedBox(height: 8),
@@ -64,14 +68,14 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
                 textAlignVertical: TextAlignVertical.top,
                 keyboardType: TextInputType.multiline,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 13,
                   height: 1.4,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Extracted text will appear here',
                   hintStyle: const TextStyle(
-                    color: Colors.white38,
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
                   contentPadding: const EdgeInsets.all(12),
@@ -83,8 +87,8 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.08),
+                    borderSide: const BorderSide(
+                      color: AppColors.border,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(

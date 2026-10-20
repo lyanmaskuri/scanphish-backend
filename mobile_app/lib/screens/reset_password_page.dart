@@ -89,7 +89,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -119,7 +119,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   style: TextStyle(
                     fontSize: 25,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
 
@@ -129,7 +129,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   "Enter a new password for your ScanPhish account.",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white70,
+                    color: AppColors.textSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -142,7 +142,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
 
@@ -152,7 +152,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   controller: passwordController,
                   obscureText: !isPasswordVisible,
                   textInputAction: TextInputAction.next,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter a new password';
@@ -167,7 +167,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   decoration: InputDecoration(
                     hintText: "Enter new password",
                     hintStyle: const TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
                     prefixIcon: const Icon(
@@ -185,7 +185,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         isPasswordVisible
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: Colors.white54,
+                        color: AppColors.textSecondary,
                         size: 20,
                       ),
                     ),
@@ -201,8 +201,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.08),
+                      borderSide: const BorderSide(
+                        color: AppColors.border,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -223,7 +223,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
 
@@ -233,7 +233,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   controller: confirmPasswordController,
                   obscureText: !isConfirmPasswordVisible,
                   textInputAction: TextInputAction.done,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please confirm your password';
@@ -248,7 +248,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   decoration: InputDecoration(
                     hintText: "Confirm new password",
                     hintStyle: const TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
                     prefixIcon: const Icon(
@@ -266,7 +266,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         isConfirmPasswordVisible
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: Colors.white54,
+                        color: AppColors.textSecondary,
                         size: 20,
                       ),
                     ),
@@ -282,8 +282,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.08),
+                      borderSide: const BorderSide(
+                        color: AppColors.border,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(

@@ -23,6 +23,7 @@ class AppColors {
 }
 
 class AppTheme {
+  static ThemeData get lightTheme => darkTheme;
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
@@ -39,11 +40,58 @@ class AppTheme {
         error: AppColors.danger,
       ),
 
+      // Default text colours across the app
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(color: AppColors.textPrimary),
+        displayMedium: TextStyle(color: AppColors.textPrimary),
+        displaySmall: TextStyle(color: AppColors.textPrimary),
+        headlineLarge: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.bold,
+        ),
+        headlineMedium: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.bold,
+        ),
+        headlineSmall: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        titleLarge: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+        titleMedium: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        titleSmall: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        bodyLarge: TextStyle(color: AppColors.textPrimary),
+        bodyMedium: TextStyle(color: AppColors.textPrimary),
+        bodySmall: TextStyle(color: AppColors.textSecondary),
+        labelLarge: TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        labelMedium: TextStyle(color: AppColors.textSecondary),
+        labelSmall: TextStyle(color: AppColors.textSecondary),
+      ),
+
+      iconTheme: const IconThemeData(
+        color: AppColors.primary,
+      ),
+
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.primary,
         elevation: 0,
         centerTitle: true,
+        iconTheme: IconThemeData(
+          color: AppColors.primary,
+        ),
         titleTextStyle: TextStyle(
           color: AppColors.primary,
           fontSize: 19,
@@ -73,6 +121,8 @@ class AppTheme {
         hintStyle: const TextStyle(
           color: AppColors.textSecondary,
         ),
+        prefixIconColor: AppColors.textSecondary,
+        suffixIconColor: AppColors.textSecondary,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
@@ -92,6 +142,12 @@ class AppTheme {
             width: 1.5,
           ),
         ),
+      ),
+
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.surfaceRaised,
+        selectionHandleColor: AppColors.primary,
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(

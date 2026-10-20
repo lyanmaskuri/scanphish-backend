@@ -109,7 +109,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
 
@@ -118,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                 // Subtitle
                 const Text(
                   "Login to continue using ScanPhish",
-                  style: TextStyle(fontSize: 14, color: Colors.white70),
+                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
 
                 const SizedBox(height: 28),
@@ -129,7 +129,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
 
@@ -140,7 +140,7 @@ class _LoginPageState extends State<LoginPage> {
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your email';
@@ -155,7 +155,7 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: InputDecoration(
                     hintText: "Enter your email",
                     hintStyle: const TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
                     prefixIcon: const Icon(
@@ -175,8 +175,8 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.08),
+                      borderSide: const BorderSide(
+                        color: AppColors.border,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -197,7 +197,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
 
@@ -213,7 +213,7 @@ class _LoginPageState extends State<LoginPage> {
                       _login();
                     }
                   },
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your password';
@@ -228,7 +228,7 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: InputDecoration(
                     hintText: "Enter your password",
                     hintStyle: const TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
                     prefixIcon: const Icon(
@@ -246,7 +246,7 @@ class _LoginPageState extends State<LoginPage> {
                         isPasswordVisible
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: Colors.white54,
+                        color: AppColors.textSecondary,
                         size: 20,
                       ),
                     ),
@@ -262,8 +262,8 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.08),
+                      borderSide: const BorderSide(
+                        color: AppColors.border,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -354,7 +354,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       const Text(
                         "Don't have an account? ",
-                        style: TextStyle(fontSize: 13, color: Colors.white70),
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                       ),
                       GestureDetector(
                         onTap: () {

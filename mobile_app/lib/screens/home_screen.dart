@@ -200,7 +200,14 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
+          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              blurRadius: 16,
+              spreadRadius: 2,
+            ),
+          ],
         ),
         child: const Column(
           mainAxisSize: MainAxisSize.min,
@@ -209,13 +216,17 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(height: 18),
             Text(
               "Analyzing message",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
             SizedBox(height: 6),
             Text(
               "Checking text and links\n(may take up to 60s on first scan)",
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white60),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -231,12 +242,18 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF12334B), Color(0xFF10243D)],
+              colors: [Color(0xFF193B70), Color(0xFF11264A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,6 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontSize: 23,
                   height: 1.12,
                   fontWeight: FontWeight.w800,
+                  color: Colors.white,
                 ),
               ),
               SizedBox(height: 8),
@@ -281,7 +299,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const Text(
           'Start a scan',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
 
@@ -293,6 +315,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.camera_alt_rounded),
                 label: const Text("Camera"),
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
               ),
@@ -304,6 +328,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.photo_library_outlined),
                 label: const Text("Gallery"),
                 style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.border, width: 1.5),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
               ),
@@ -317,7 +343,11 @@ class _HomeScreenState extends State<HomeScreen> {
           alignment: Alignment.centerLeft,
           child: Text(
             'Recent Scans',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
 
@@ -335,19 +365,19 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.border),
             ),
             child: const Row(
               children: [
-                Icon(Icons.history),
+                Icon(Icons.history, color: AppColors.primary),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'View your scan history',
-                    style: TextStyle(fontSize: 15),
+                    style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios, size: 16),
+                Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.textSecondary),
               ],
             ),
           ),
@@ -359,13 +389,13 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.danger.withValues(alpha: 0.15),
+              color: AppColors.danger.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.danger),
+              border: Border.all(color: AppColors.danger.withValues(alpha: 0.5)),
             ),
             child: Text(
               _errorMessage!,
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(height: 20),

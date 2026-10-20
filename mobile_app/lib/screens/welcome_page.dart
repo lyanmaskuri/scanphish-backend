@@ -24,7 +24,7 @@ class WelcomePage extends StatelessWidget {
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
-                  color: Colors.white,
+                  color: AppColors.primary,
                 ),
               ),
 
@@ -39,7 +39,7 @@ class WelcomePage extends StatelessWidget {
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(35),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: AppColors.border,
                     width: 1.5,
                   ),
                   boxShadow: [
@@ -65,7 +65,7 @@ class WelcomePage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                 ),
               ),
 
@@ -77,7 +77,7 @@ class WelcomePage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
-                  color: Colors.white70,
+                  color: AppColors.textSecondary,
                   height: 1.5,
                 ),
               ),

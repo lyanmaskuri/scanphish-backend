@@ -30,7 +30,7 @@ class DetailRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -41,7 +41,7 @@ class DetailRow extends StatelessWidget {
                 Text(
                   label,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -50,7 +50,7 @@ class DetailRow extends StatelessWidget {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    color: Colors.white60,
+                    color: AppColors.textSecondary,
                     fontSize: 11,
                     height: 1.35,
                   ),

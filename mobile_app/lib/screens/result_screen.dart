@@ -101,7 +101,8 @@ class ResultScreen extends StatelessWidget {
                       uncertaintyWarning,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.warning,
+                        fontWeight: FontWeight.w600,
                         fontSize: 13,
                         height: 1.35,
                       ),
@@ -113,7 +114,7 @@ class ResultScreen extends StatelessWidget {
                   'Automated screening can make mistakes. Do not enter passwords, OTPs, or payment details based only on this result.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white60,
+                    color: AppColors.textSecondary,
                     fontSize: 12,
                     height: 1.35,
                   ),
@@ -139,7 +140,7 @@ class ResultScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white70,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
