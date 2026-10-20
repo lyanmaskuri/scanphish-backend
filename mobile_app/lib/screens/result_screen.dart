@@ -1,81 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../services/api_service.dart';
-import '../services/history_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/detail_row.dart';
 
-class ResultScreen extends StatefulWidget {
+class ResultScreen extends StatelessWidget {
   final Map<String, dynamic> result;
-  final String extractedText;
+  final String? extractedText;
 
   const ResultScreen({
     super.key,
     required this.result,
-    required this.extractedText,
+    this.extractedText,
   });
 
   @override
-  State<ResultScreen> createState() => _ResultScreenState();
-}
-
-class _ResultScreenState extends State<ResultScreen> {
-  late final TextEditingController _textController;
-  late Map<String, dynamic> _result;
-  bool _isEditingText = false;
-  bool _isRescanning = false;
-  String? _rescanError;
-
-  final _apiService = ApiService();
-  final _historyService = HistoryService();
-
-  @override
-  void initState() {
-    super.initState();
-    _result = widget.result;
-    _textController = TextEditingController(text: widget.extractedText);
-  }
-
-  @override
-  void dispose() {
-    _textController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _rescan() async {
-    final text = _textController.text.trim();
-    if (text.isEmpty) return;
-
-    setState(() {
-      _isEditingText = false;
-      _isRescanning = true;
-      _rescanError = null;
-    });
-
-    try {
-      final newResult = await _apiService.scanText(text);
-      await _historyService.saveScan(
-        content: text,
-        verdict: newResult['overall_verdict'] ?? 'unknown',
-        result: newResult,
-      );
-      if (!mounted) return;
-      setState(() {
-        _result = newResult;
-        _isRescanning = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isRescanning = false;
-        _rescanError = e.toString().replaceFirst('Exception: ', '');
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final result = _result;
     final verdict = result['overall_verdict'] ?? 'unknown';
     final isPhishing = verdict == 'phishing';
     final isSuspicious = verdict == 'suspicious';
@@ -93,9 +32,11 @@ class _ResultScreenState extends State<ResultScreen> {
     final urlsFound = (result['urls_found'] as List?) ?? [];
     final uncertaintyWarning = result['uncertainty_warning']?.toString();
     // True when the text has anything besides links (letters/digits).
-    final hasMessageText = _textController.text
-        .replaceAll(RegExp(r'https?://\S+', caseSensitive: false), '')
-        .contains(RegExp(r'[A-Za-z0-9]'));
+    final hasMessageText = (extractedText == null || extractedText!.isEmpty)
+        ? (textAnalysis != null)
+        : extractedText!
+            .replaceAll(RegExp(r'https?://\S+', caseSensitive: false), '')
+            .contains(RegExp(r'[A-Za-z0-9]'));
 
     return Scaffold(
       appBar: AppBar(
@@ -177,98 +118,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 16),
-                if (_rescanError != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.danger.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.danger),
-                    ),
-                    child: Text(
-                      _rescanError!,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Extracted Text',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white70,
-                      ),
-                    ),
-                    if (_isRescanning)
-                      const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primaryBright,
-                          ),
-                        ),
-                      )
-                    else if (_isEditingText)
-                      // Confirm edit — triggers a fresh scan with corrected text
-                      IconButton(
-                        tooltip: 'Re-scan with edited text',
-                        onPressed: _rescan,
-                        icon: const Icon(Icons.check_rounded),
-                      )
-                    else
-                      IconButton(
-                        tooltip: 'Edit text',
-                        onPressed: () => setState(() => _isEditingText = true),
-                        icon: const Icon(Icons.edit_outlined),
-                      ),
-                  ],
-                ),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.07),
-                    ),
-                  ),
-                  child:
-                      _isEditingText
-                          ? TextField(
-                            controller: _textController,
-                            autofocus: true,
-                            minLines: 4,
-                            maxLines: 12,
-                            keyboardType: TextInputType.multiline,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              height: 1.35,
-                            ),
-                            decoration: const InputDecoration(
-                              border: InputBorder.none,
-                              hintText: 'Edit extracted text',
-                            ),
-                          )
-                          : Text(
-                            _textController.text,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              height: 1.35,
-                            ),
-                          ),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 if (textAnalysis != null && hasMessageText) ...[
                   DetailRow(
                     label: 'Message content analysis',

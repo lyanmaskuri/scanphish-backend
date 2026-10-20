@@ -1,55 +1,132 @@
+
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const primary = Color(0xFF0EA5A5);
-  static const primaryBright = Color(0xFF2DD4BF);
-  static const danger = Color(0xFFE94B4B);
-  static const warning = Color(0xFFF59E0B);
-  static const safe = Color(0xFF22C55E);
-  static const background = Color(0xFF0B1220);
-  static const surface = Color(0xFF111D33);
-  static const surfaceRaised = Color(0xFF182844);
+  // Primary colours
+  static const primary = Color(0xFF193B70);
+  static const primaryBright = Color(0xFF4778B8);
+
+  // Status colours
+  static const danger = Color(0xFFB42332);
+  static const warning = Color(0xFF8A5700);
+  static const safe = Color(0xFF187447);
+
+  // Light theme colours
+  static const background = Color(0xFFF4F7FC);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceRaised = Color(0xFFE7EFFB);
+
+  // Text and borders
+  static const textPrimary = Color(0xFF26364D);
+  static const textSecondary = Color(0xFF68778C);
+  static const border = Color(0xFFDFE6F0);
 }
 
 class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.light,
+
       scaffoldBackgroundColor: AppColors.background,
+
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
-        brightness: Brightness.dark,
+        brightness: Brightness.light,
+        primary: AppColors.primary,
+        secondary: AppColors.primaryBright,
+        surface: AppColors.surface,
         error: AppColors.danger,
       ),
+
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
+        foregroundColor: AppColors.primary,
         elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          color: Colors.white,
+          color: AppColors.primary,
           fontSize: 19,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
         ),
       ),
+
+      cardTheme: CardThemeData(
+        color: AppColors.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(
+            color: AppColors.border,
+          ),
+        ),
+      ),
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        labelStyle: const TextStyle(
+          color: AppColors.textSecondary,
+        ),
+        hintStyle: const TextStyle(
+          color: AppColors.textSecondary,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.border,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.border,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.primaryBright,
+            width: 1.5,
+          ),
+        ),
+      ),
+
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 0,
+          minimumSize: const Size(double.infinity, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
+
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primaryBright,
-          side: const BorderSide(color: AppColors.primary),
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(
+            color: AppColors.primaryBright,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primary,
+        ),
+      ),
+
+      dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
       ),
     );
   }
