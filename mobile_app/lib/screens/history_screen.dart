@@ -105,49 +105,97 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 final content = scan['content']?.toString() ?? '';
                 final createdAt = scan['created_at']?.toString();
 
+                final isSuspicious = verdict.toLowerCase() == 'suspicious';
+                final tagColor =
+                    isPhishing
+                        ? AppColors.danger
+                        : isSuspicious
+                        ? AppColors.warning
+                        : AppColors.safe;
+                final tagText =
+                    isPhishing
+                        ? 'Phishing'
+                        : isSuspicious
+                        ? 'Suspicious'
+                        : 'Legitimate';
+                final urlMatches = RegExp(
+                  r'(https?://\S+|www\.\S+)',
+                  caseSensitive: false,
+                ).allMatches(content).map((m) => m.group(0)!).toList();
+                final linkText =
+                    urlMatches.isNotEmpty
+                        ? urlMatches.first +
+                            (urlMatches.length > 1
+                                ? '  (+)'
+                                : '')
+                        : 'No link found';
+
                 final tile = Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    visualDensity: VisualDensity.compact,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    leading: Icon(
-                      isPhishing
-                          ? Icons.warning_amber_rounded
-                          : Icons.check_circle_outline,
-                      color: isPhishing ? AppColors.danger : AppColors.safe,
-                    ),
-                    title: Text(
-                      verdict.toUpperCase(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: isPhishing ? AppColors.danger : AppColors.safe,
-                      ),
-                    ),
-                    subtitle: Text(
-                      content,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.textPrimary),
-                    ),
-                    trailing:
-                        createdAt == null
-                            ? null
-                            : Text(
-                              createdAt.length >= 10
-                                  ? createdAt.substring(0, 10)
-                                  : createdAt,
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              linkText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tagColor.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: tagColor.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Text(
+                              tagText,
+                              style: TextStyle(
+                                color: tagColor,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (createdAt != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          createdAt.length >= 10
+                              ? createdAt.substring(0, 10)
+                              : createdAt,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 );
-
                 final id = scan['id'];
                 if (id == null) return tile;
 

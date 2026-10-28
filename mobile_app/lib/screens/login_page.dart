@@ -61,9 +61,9 @@ class _LoginPageState extends State<LoginPage> {
 
       String message;
 
-      if (error.message.toLowerCase().contains('invalid login credentials')) {
+      if (error.message.toLowerCase().contains('Invalid login credentials')) {
         message = 'Incorrect email or password.';
-      } else if (error.message.toLowerCase().contains('email not confirmed')) {
+      } else if (error.message.toLowerCase().contains('Email not confirmed')) {
         message = 'Please confirm your email before logging in.';
       } else {
         message = error.message;
@@ -118,10 +118,13 @@ class _LoginPageState extends State<LoginPage> {
                 // Subtitle
                 const Text(
                   "Login to continue using ScanPhish",
-                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 20),
 
                 // Email label
                 const Text(
@@ -133,17 +136,20 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
 
-                const SizedBox(height: 7),
+                const SizedBox(height: 5),
 
                 // Email field
                 TextFormField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
+                      return 'Please enter email';
                     }
 
                     if (!value.contains('@')) {
@@ -153,7 +159,7 @@ class _LoginPageState extends State<LoginPage> {
                     return null;
                   },
                   decoration: InputDecoration(
-                    hintText: "Enter your email",
+                    hintText: "Enter email",
                     hintStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -175,9 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: AppColors.border,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
@@ -201,7 +205,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
 
-                const SizedBox(height: 7),
+                const SizedBox(height: 5),
 
                 // Password field
                 TextFormField(
@@ -213,10 +217,13 @@ class _LoginPageState extends State<LoginPage> {
                       _login();
                     }
                   },
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
+                      return 'Please enter password';
                     }
 
                     if (value.length < 8) {
@@ -226,7 +233,7 @@ class _LoginPageState extends State<LoginPage> {
                     return null;
                   },
                   decoration: InputDecoration(
-                    hintText: "Enter your password",
+                    hintText: "Enter password",
                     hintStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -262,9 +269,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: AppColors.border,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
@@ -354,7 +359,10 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       const Text(
                         "Don't have an account? ",
-                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       GestureDetector(
                         onTap: () {

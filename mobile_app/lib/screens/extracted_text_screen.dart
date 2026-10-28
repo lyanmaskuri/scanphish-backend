@@ -35,7 +35,15 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Review Extracted Text')),
+      appBar: AppBar(
+        title: const Text(
+          'Review Extracted Text',
+          style: TextStyle(fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.visible,
+          softWrap: false,
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -46,7 +54,7 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
               const Text(
                 'Check the text before scanning',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
@@ -56,7 +64,7 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
 
               const Text(
                 'Correct any OCR mistakes, then start the phishing scan.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
               ),
 
               const SizedBox(height: 8),

@@ -98,30 +98,6 @@ class _SignupPageState extends State<SignupPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // =========================
-                // TITLE
-                // =========================
-                const Text(
-                  'Create Account',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                const Text(
-                  'Create an account to start using ScanPhish.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-                ),
-
-                const SizedBox(height: 28),
-
-                // =========================
-                // FULL NAME
-                // =========================
                 const Text(
                   'Full Name',
                   style: TextStyle(
@@ -135,10 +111,13 @@ class _SignupPageState extends State<SignupPage> {
 
                 TextFormField(
                   controller: nameController,
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    hintText: 'Enter your full name',
+                    hintText: 'Enter full name',
                     hintStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -160,9 +139,7 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: AppColors.border,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
@@ -209,11 +186,14 @@ class _SignupPageState extends State<SignupPage> {
 
                 TextFormField(
                   controller: emailController,
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    hintText: 'Enter your email',
+                    hintText: 'Enter email',
                     hintStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -235,9 +215,7 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: AppColors.border,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
@@ -290,10 +268,13 @@ class _SignupPageState extends State<SignupPage> {
                 TextFormField(
                   controller: passwordController,
                   obscureText: !isPasswordVisible,
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    hintText: 'Enter your password',
+                    hintText: 'Enter password',
                     hintStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -329,9 +310,7 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: AppColors.border,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
@@ -384,7 +363,10 @@ class _SignupPageState extends State<SignupPage> {
                 TextFormField(
                   controller: confirmPasswordController,
                   obscureText: !isConfirmPasswordVisible,
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) {
                     if (!isLoading) {
@@ -392,7 +374,7 @@ class _SignupPageState extends State<SignupPage> {
                     }
                   },
                   decoration: InputDecoration(
-                    hintText: 'Re-enter your password',
+                    hintText: 'Re-enter password',
                     hintStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -428,9 +410,7 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: AppColors.border,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
@@ -517,7 +497,10 @@ class _SignupPageState extends State<SignupPage> {
                     children: [
                       const Text(
                         'Already have an account? ',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
                       ),
                       GestureDetector(
                         onTap: () {

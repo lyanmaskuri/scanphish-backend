@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/detail_row.dart';
@@ -7,11 +9,7 @@ class ResultScreen extends StatelessWidget {
   final Map<String, dynamic> result;
   final String? extractedText;
 
-  const ResultScreen({
-    super.key,
-    required this.result,
-    this.extractedText,
-  });
+  const ResultScreen({super.key, required this.result, this.extractedText});
 
   @override
   Widget build(BuildContext context) {
@@ -24,19 +22,29 @@ class ResultScreen extends StatelessWidget {
             : isSuspicious
             ? AppColors.warning
             : AppColors.safe;
-    final icon =
-        isPhishing || isSuspicious
-            ? Icons.warning_amber_rounded
-            : Icons.check_circle_outline;
+
+    final emoji = isPhishing ? '🚨' : isSuspicious ? '⚠️' : '🛡️';
+    final verdictTitle = isPhishing
+        ? 'PHISHING SCAM DETECTED'
+        : isSuspicious
+        ? 'SUSPICIOUS CONTENT'
+        : 'LOOKS CLEAN & LEGITIMATE';
+    final verdictSubtitle = isPhishing
+        ? 'Dangerous! This message is attempting to steal your personal info, account, or money.'
+        : isSuspicious
+        ? 'Be cautious! This message looks unusual or unverified.'
+        : 'All clear! No common scam or phishing patterns detected.';
+
     final textAnalysis = result['text_analysis'] as Map<String, dynamic>?;
     final urlsFound = (result['urls_found'] as List?) ?? [];
     final uncertaintyWarning = result['uncertainty_warning']?.toString();
     // True when the text has anything besides links (letters/digits).
-    final hasMessageText = (extractedText == null || extractedText!.isEmpty)
-        ? (textAnalysis != null)
-        : extractedText!
-            .replaceAll(RegExp(r'https?://\S+', caseSensitive: false), '')
-            .contains(RegExp(r'[A-Za-z0-9]'));
+    final hasMessageText =
+        (extractedText == null || extractedText!.isEmpty)
+            ? (textAnalysis != null)
+            : extractedText!
+                .replaceAll(RegExp(r'https?://\S+', caseSensitive: false), '')
+                .contains(RegExp(r'[A-Za-z0-9]'));
 
     return Scaffold(
       appBar: AppBar(
@@ -47,82 +55,132 @@ class ResultScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Top Verdict Hero Card (Age-friendly with sticker emoji)
                 Container(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        color.withValues(alpha: 0.22),
+                        color.withValues(alpha: 0.18),
                         AppColors.surface,
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: color.withValues(alpha: 0.75)),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: color.withValues(alpha: 0.65),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Column(
                     children: [
-                      Icon(icon, size: 44, color: color),
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.35),
+                            width: 2,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 22),
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Text(
-                        isPhishing
-                            ? 'PHISHING DETECTED'
-                            : isSuspicious
-                            ? 'SUSPICIOUS'
-                            : 'LOOKS LEGITIMATE',
+                        verdictTitle,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: color,
                           letterSpacing: 0.5,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        verdictSubtitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textPrimary,
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+
                 if (uncertaintyWarning != null) ...[
+                  const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: AppColors.warning.withValues(alpha: 0.5),
                       ),
                     ),
-                    child: Text(
-                      uncertaintyWarning,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.warning,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                        height: 1.35,
-                      ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('⚠️', style: TextStyle(fontSize: 16)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            uncertaintyWarning,
+                            style: const TextStyle(
+                              color: AppColors.warning,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 16),
                 ],
-                const Text(
-                  'Automated screening can make mistakes. Do not enter passwords, OTPs, or payment details based only on this result.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    height: 1.35,
-                  ),
-                ),
+
                 const SizedBox(height: 20),
+
+                // Message Text Analysis Section
                 if (textAnalysis != null && hasMessageText) ...[
+                  const Row(
+                    children: [
+                      Text(
+                        'Message Content Check',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
                   DetailRow(
-                    label: 'Message content analysis',
+                    label: 'Message wording analysis',
                     status:
                         textAnalysis['verdict'] == 'phishing'
                             ? 'Phishing'
@@ -132,18 +190,24 @@ class ResultScreen extends StatelessWidget {
                     subtitle:
                         '${((textAnalysis['confidence'] ?? 0) * 100).toStringAsFixed(1)}% confidence',
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                 ],
+
+                // Links Section
                 if (urlsFound.isNotEmpty) ...[
-                  const Text(
-                    'Links Found',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Links Checked (${urlsFound.length})',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   ...urlsFound.map((u) {
                     final url = u['url'] ?? '';
                     final urlVerdict =
@@ -162,28 +226,43 @@ class ResultScreen extends StatelessWidget {
                       referenceNotes.add('No HTTPS');
                     }
                     final referenceSummary = referenceNotes.join(' | ');
+                    final status =
+                        urlVerdict == 'phishing'
+                            ? 'Phishing'
+                            : urlVerdict == 'suspicious'
+                            ? 'Suspicious'
+                            : 'Safe';
+
                     return DetailRow(
                       label: url,
-                      status:
-                          urlVerdict == 'phishing'
-                              ? 'Phishing'
-                              : urlVerdict == 'suspicious'
-                              ? 'Suspicious'
-                              : 'Safe',
+                      status: status,
+                      isLink: true,
                       subtitle: [
                         '$conf% confidence',
                         if (referenceSummary.isNotEmpty) referenceSummary,
                       ].join('\n'),
+                      onTap:
+                          () =>
+                              _handleUrlTap(context, url: url, status: status),
                     );
                   }),
                 ],
-                const SizedBox(height: 32),
-                ElevatedButton(
+
+                const SizedBox(height: 28),
+
+                ElevatedButton.icon(
                   onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  label: const Text(
+                    'Scan Another Message',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: const Text('Scan Another Message'),
                 ),
               ],
             ),
@@ -191,5 +270,116 @@ class ResultScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _handleUrlTap(
+    BuildContext context, {
+    required String url,
+    required String status,
+  }) async {
+    final isPhishing = status == 'Phishing';
+    final isSuspicious = status == 'Suspicious';
+
+    if (isPhishing || isSuspicious) return;
+    {
+      // Safe link: ask for explicit user confirmation before opening
+      final shouldOpen = await showDialog<bool>(
+        context: context,
+        builder:
+            (ctx) => AlertDialog(
+              scrollable: true,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              backgroundColor: AppColors.surface,
+              titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              title: const Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: AppColors.safe,
+                    size: 26,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '🌐 Open Website?',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'This link appears safe and clean. Would you like to view it in your browser?',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Text(
+                      url,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  icon: const Icon(Icons.open_in_browser_rounded, size: 16),
+                  label: const Text('Open in Browser'),
+                ),
+              ],
+            ),
+      );
+
+      if (shouldOpen == true) {
+        final uri = Uri.tryParse(url.startsWith('http') ? url : 'https://$url');
+        if (uri != null) {
+          try {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } catch (_) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Could not open browser for this URL.'),
+                ),
+              );
+            }
+          }
+        }
+      }
+    }
   }
 }
