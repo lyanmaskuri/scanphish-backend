@@ -118,16 +118,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         : isSuspicious
                         ? 'Suspicious'
                         : 'Legitimate';
-                final urlMatches = RegExp(
-                  r'(https?://\S+|www\.\S+)',
-                  caseSensitive: false,
-                ).allMatches(content).map((m) => m.group(0)!).toList();
+                final urlMatches =
+                    RegExp(
+                      r'(https?://\S+|www\.\S+)',
+                      caseSensitive: false,
+                    ).allMatches(content).map((m) => m.group(0)!).toList();
                 final linkText =
                     urlMatches.isNotEmpty
                         ? urlMatches.first +
-                            (urlMatches.length > 1
-                                ? '  (+)'
-                                : '')
+                            (urlMatches.length > 1 ? '  (+)' : '')
                         : 'No link found';
 
                 final tile = Container(
