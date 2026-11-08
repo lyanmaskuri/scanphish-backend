@@ -1,9 +1,12 @@
+import logging
 from flask import Blueprint, request, jsonify
 import joblib
 import pandas as pd
 
 from feature_extraction.url_features import extract_url_features, is_trusted_domain
 from services.blacklist_service import lookup as blacklist_lookup
+
+logger = logging.getLogger(__name__)
 
 
 url_bp = Blueprint("url_bp", __name__)
@@ -27,6 +30,12 @@ def predict_url():
         if not url:
             return jsonify({
                 "error": "URL is required"
+            }), 400
+
+        # Validate URL length to prevent buffer/memory exhaustion attacks
+        if len(url) > 2048:
+            return jsonify({
+                "error": "URL exceeds maximum allowed length of 2048 characters"
             }), 400
 
         # Known safe domains should not be misclassified by lexical features alone.
@@ -105,6 +114,7 @@ def predict_url():
         })
 
     except Exception as e:
+        logger.exception("Error during URL prediction")
         return jsonify({
-            "error": str(e)
+            "error": "An internal error occurred during prediction. Please try again."
         }), 500

@@ -27,10 +27,16 @@ CREATE INDEX IF NOT EXISTS idx_blacklist_domain ON blacklist(domain);
 """
 
 
+_schema_initialized = False
+
+
 def _connect():
+    global _schema_initialized
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
-    conn.executescript(SCHEMA)
+    if not _schema_initialized:
+        conn.executescript(SCHEMA)
+        _schema_initialized = True
     return conn
 
 

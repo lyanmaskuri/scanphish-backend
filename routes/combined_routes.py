@@ -1,4 +1,5 @@
 import re
+import logging
 
 from flask import Blueprint, request, jsonify
 import joblib
@@ -8,6 +9,7 @@ from feature_extraction.url_features import extract_url_features, is_trusted_dom
 from preprocessing.text_preprocessing import preprocess_text
 from services.blacklist_service import lookup as blacklist_lookup
 
+logger = logging.getLogger(__name__)
 
 combined_bp = Blueprint("combined_bp", __name__)
 
@@ -316,6 +318,12 @@ def scan():
                 "error": "Text is required"
             }), 400
 
+        # Validate input length to prevent memory exhaustion / DoS
+        if len(raw_text) > 10000:
+            return jsonify({
+                "error": "Text exceeds maximum allowed length of 10,000 characters"
+            }), 400
+
 
         # =========================
         # 1. Extract URLs
@@ -413,7 +421,7 @@ def scan():
 
 
     except Exception as e:
-
+        logger.exception("Error during scan processing")
         return jsonify({
-            "error": str(e)
+            "error": "An internal error occurred during scan. Please try again."
         }), 500

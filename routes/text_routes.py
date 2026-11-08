@@ -1,8 +1,10 @@
+import logging
 from flask import Blueprint, request, jsonify
 import joblib
 
 from preprocessing.text_preprocessing import preprocess_text
 
+logger = logging.getLogger(__name__)
 
 text_bp = Blueprint("text_bp", __name__)
 
@@ -22,11 +24,19 @@ def predict_text():
 
     try:
         data = request.get_json()
+        if not data:
+            return jsonify({"error": "Request body must be JSON"}), 400
+
         text = data.get("text")
 
         if not text:
             return jsonify({
                 "error": "Text is required"
+            }), 400
+
+        if len(text) > 10000:
+            return jsonify({
+                "error": "Text exceeds maximum allowed length of 10,000 characters"
             }), 400
 
         cleaned_text = preprocess_text(text)
@@ -49,6 +59,7 @@ def predict_text():
         })
 
     except Exception as e:
+        logger.exception("Error during text prediction")
         return jsonify({
-            "error": str(e)
+            "error": "An internal error occurred during prediction. Please try again."
         }), 500

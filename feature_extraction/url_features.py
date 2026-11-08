@@ -55,7 +55,6 @@ TRUSTED_DOMAINS = {
     # E-commerce & shopping
     "amazon.com",
     "ebay.com",
-    "shopify.com",
     "walmart.com",
     "target.com",
     "aliexpress.com",
@@ -77,22 +76,12 @@ TRUSTED_DOMAINS = {
     "publicbank.com.my",
     "touchngo.com.my",
 
-    # Productivity, work & communication
+    # Productivity & work (authoritative domains only - exclude user-hosted content platforms)
     "zoom.us",
     "slack.com",
     "dropbox.com",
-    "notion.so",
-    "canva.com",
     "figma.com",
-    "medium.com",
-    "quora.com",
     "stackoverflow.com",
-
-    # Cloud & email delivery infra
-    "amazonaws.com",
-    "googleusercontent.com",
-    "sendgrid.net",
-    "mailchimp.com",
 }
 
 
