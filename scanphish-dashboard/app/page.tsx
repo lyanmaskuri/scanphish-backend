@@ -123,12 +123,12 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Top Navigation Bar */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 py-4 px-6 sm:px-12">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <header className="bg-slate-900 text-white border-b border-slate-800 py-3.5 px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-3">
             <div>
-              <h1 className="text-xl font-bold tracking-tight">ScanPhish</h1>
-              <p className="text-xs text-slate-400">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight">ScanPhish</h1>
+              <p className="text-[11px] sm:text-xs text-slate-400">
                 Community Phishing & Scam Threat Intelligence
               </p>
             </div>
@@ -148,40 +148,55 @@ export default function Home() {
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto py-8 px-6 sm:px-12">
+      <main className="max-w-7xl mx-auto py-5 sm:py-8 px-4 sm:px-8">
         {/* Banner Card */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-6">
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-2">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm mb-5">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1.5 leading-snug">
             Stay Alert. Spot the Phish.
           </h2>
-          <p className="text-sm text-slate-600 mb-5">
+          <p className="text-xs sm:text-sm text-slate-600 mb-4 max-w-2xl leading-relaxed">
             Every phishing link detected by ScanPhish users is broadcasted here in
             real-time to protect the community.
           </p>
 
-          {/* Search bar */}
-          <div className="max-w-md">
+          {/* Search bar with explicit placeholder styling & icon */}
+          <div className="relative max-w-md w-full">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </div>
             <input
               type="text"
               placeholder="Search by URL, domain, or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full text-sm px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              className="w-full text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm transition"
             />
           </div>
         </div>
 
         {/* Stats Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center gap-3.5">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-xl sm:text-2xl shrink-0">
               🚨
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Total Phish Detected
               </p>
-              <h4 className="text-2xl font-extrabold text-slate-900 mt-0.5">
+              <h4 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
                 {totalPhish}
                 <span className="text-xs font-normal text-slate-400 ml-1.5">
                   / {totalThreats} threats
@@ -190,29 +205,29 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-2xl">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center gap-3.5">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl sm:text-2xl shrink-0">
               ⚡
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Threats Detected Today
               </p>
-              <h4 className="text-2xl font-extrabold text-slate-900 mt-0.5">
+              <h4 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
                 {threatsToday}
               </h4>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center gap-3.5">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-xl sm:text-2xl shrink-0">
               🌐
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Target Domains
               </p>
-              <h4 className="text-2xl font-extrabold text-slate-900 mt-0.5">
+              <h4 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
                 {targetDomains}
                 <span className="text-xs font-normal text-slate-400 ml-1.5">
                   unique hosts
@@ -222,26 +237,29 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Submissions Section */}
-        <div className="flex items-center justify-between mb-4">
+        {/* Submissions Section Header */}
+        <div className="flex items-center justify-between mb-3 px-1">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Recent Submissions</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">Recent Submissions</h3>
+            <p className="text-[11px] sm:text-xs text-slate-500">
               Showing {filteredLinks.length} verified threats
             </p>
           </div>
+          <span className="text-[11px] text-slate-400 sm:hidden">
+            Scroll horizontally ↔
+          </span>
         </div>
 
-        {/* Realtime Table */}
+        {/* Realtime Table with Responsive Horizontal Scroll */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
+            <table className="w-full min-w-[560px] text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                  <th className="py-3 px-4 w-20">ID</th>
-                  <th className="py-3 px-4 w-[45%]">Suspected URL</th>
-                  <th className="py-3 px-4 w-32">Verdict</th>
-                  <th className="py-3 px-4 text-right pr-6">Detected At</th>
+                <tr className="bg-slate-100 border-b border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  <th className="py-2.5 px-3.5 w-16">ID</th>
+                  <th className="py-2.5 px-3.5 min-w-[260px]">Suspected URL</th>
+                  <th className="py-2.5 px-3.5 w-32">Verdict</th>
+                  <th className="py-2.5 px-3.5 text-right pr-4">Detected At</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -278,20 +296,20 @@ export default function Home() {
                         key={item.id}
                         className="hover:bg-slate-50 transition-colors"
                       >
-                        <td className="py-3 px-4 font-mono font-medium text-blue-600 w-20">
+                        <td className="py-3 px-3.5 font-mono font-bold text-blue-600 whitespace-nowrap">
                           #{item.id}
                         </td>
-                        <td className="py-3 px-4 w-[45%]">
+                        <td className="py-3 px-3.5 min-w-[260px]">
                           <span
-                            className="font-mono text-slate-800 break-all select-all hover:text-blue-700"
+                            className="font-mono text-slate-800 break-all select-all hover:text-blue-700 text-xs sm:text-sm leading-relaxed"
                             title={item.url}
                           >
                             {item.url}
                           </span>
                         </td>
-                        <td className="py-3 px-4 w-32">
+                        <td className="py-3 px-3.5 whitespace-nowrap">
                           <span
-                            className={`inline-block px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
+                            className={`inline-block px-2.5 py-1 rounded text-[11px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap ${
                               isPhishing
                                 ? "bg-red-100 text-red-700 border border-red-200"
                                 : isSuspicious
@@ -302,7 +320,7 @@ export default function Home() {
                             {item.verdict}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap text-right pr-6">
+                        <td className="py-3 px-3.5 text-[11px] sm:text-xs text-slate-500 whitespace-nowrap text-right pr-4">
                           {formatDate(item.created_at)}
                         </td>
                       </tr>
