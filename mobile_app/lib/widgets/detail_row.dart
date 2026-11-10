@@ -15,8 +15,9 @@ class DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPhishing = status.toLowerCase() == "phishing";
-    final isSuspicious = status.toLowerCase() == "suspicious";
+    final lower = status.toLowerCase();
+    final isPhishing = lower == "phishing" || lower.contains("pancingan");
+    final isSuspicious = lower == "suspicious" || lower.contains("mencurigakan");
 
     final color = isPhishing
         ? AppColors.danger

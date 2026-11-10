@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/language_service.dart';
+import '../theme/app_theme.dart';
 import 'login_page.dart';
 
 class EmailConfirmedPage extends StatelessWidget {
@@ -6,45 +8,85 @@ class EmailConfirmedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.mark_email_read, size: 64),
+    final lang = LanguageService.instance;
 
-              const SizedBox(height: 18),
+    return ValueListenableBuilder<bool>(
+      valueListenable: lang.isBm,
+      builder: (context, isBm, child) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.mark_email_read_rounded,
+                    size: 60,
+                    color: AppColors.safe,
+                  ),
 
-              const Text(
-                'Email Confirmed!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  const SizedBox(height: 18),
+
+                  Text(
+                    isBm ? 'Emel Disahkan!' : 'Email Confirmed!',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Text(
+                    isBm
+                        ? 'Emel anda telah berjaya disahkan.\nAnda kini boleh log masuk ke akaun ScanPhish anda.'
+                        : 'Your email has been successfully verified.\nYou can now log in to your ScanPhish account.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  SizedBox(
+                    height: 46,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginPage(),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        isBm ? 'Pergi ke Log Masuk' : 'Go to Login',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-
-              const SizedBox(height: 12),
-
-              const Text(
-                'Your email has been successfully verified.\n'
-                'You can now log in to your ScanPhish account.',
-                textAlign: TextAlign.center,
-              ),
-
-              const SizedBox(height: 24),
-
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const LoginPage()),
-                  );
-                },
-                child: const Text('Go to Login'),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

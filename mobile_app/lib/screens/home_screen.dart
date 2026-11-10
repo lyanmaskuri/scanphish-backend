@@ -5,10 +5,12 @@ import 'package:image_picker/image_picker.dart';
 import '../services/ocr_service.dart';
 import '../services/api_service.dart';
 import '../services/history_service.dart';
+import '../services/language_service.dart';
 import '../theme/app_theme.dart';
 import 'extracted_text_screen.dart';
 import 'result_screen.dart';
 import 'history_screen.dart';
+import 'menu_page.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -170,29 +172,50 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final horizontalPadding = screenWidth < 360 ? 14.0 : 20.0;
+    final lang = LanguageService.instance;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "ScanPhish",
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            12,
-            horizontalPadding,
-            20,
+    return ValueListenableBuilder<bool>(
+      valueListenable: lang.isBm,
+      builder: (context, isBm, child) {
+        return Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(
+                Icons.menu_rounded,
+                size: 28,
+                color: AppColors.primary,
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MenuPage()),
+                );
+              },
+            ),
+            title: const Text(
+              "ScanPhish",
+              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+            ),
           ),
-          child: _isProcessing ? _buildLoading() : _buildHomeContent(),
-        ),
-      ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                12,
+                horizontalPadding,
+                20,
+              ),
+              child: _isProcessing
+                  ? _buildLoading(isBm)
+                  : _buildHomeContent(isBm),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildLoading() {
+  Widget _buildLoading(bool isBm) {
     return Center(
       child: Container(
         margin: const EdgeInsets.only(top: 120),
@@ -209,24 +232,26 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.primaryBright),
-            SizedBox(height: 18),
+            const CircularProgressIndicator(color: AppColors.primaryBright),
+            const SizedBox(height: 18),
             Text(
-              "Analyzing message",
-              style: TextStyle(
+              isBm ? "Menganalisis mesej" : "Analyzing message",
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
-              "Checking text and links\n(may take up to 60s on first scan)",
+              isBm
+                  ? "Menyemak teks dan pautan\n(mungkin mengambil sedikit masa)"
+                  : "Checking text and links\n(may take up to 60s on first scan)",
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -234,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHomeContent() {
+  Widget _buildHomeContent(bool isBm) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -255,10 +280,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              const Row(
                 children: [
                   Icon(
                     Icons.shield_rounded,
@@ -277,30 +302,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: 18),
+              const SizedBox(height: 16),
               Text(
-                "Spot the warning\nbefore you tap.",
-                style: TextStyle(
-                  fontSize: 23,
-                  height: 1.12,
+                isBm
+                    ? "Kesan amaran sebelum\nanda tekan pautan."
+                    : "Spot the warning\nbefore you tap.",
+                style: const TextStyle(
+                  fontSize: 20,
+                  height: 1.18,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
-                "Scan a message or screenshot for suspicious language and links.",
-                style: TextStyle(color: Colors.white70, height: 1.3),
+                isBm
+                    ? "Imbas mesej atau tangkapan skrin untuk kesan bahasa dan pautan mencurigakan."
+                    : "Scan a message or screenshot for suspicious language and links.",
+                style: const TextStyle(color: Colors.white70, height: 1.3),
               ),
             ],
           ),
         ),
         const SizedBox(height: 22),
 
-        const Text(
-          'Start a scan',
-          style: TextStyle(
-            fontSize: 18,
+        Text(
+          isBm ? 'Mula mengimbas' : 'Start a scan',
+          style: const TextStyle(
+            fontSize: 17,
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
           ),
@@ -313,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ElevatedButton.icon(
                 onPressed: () => _pickImage(ImageSource.camera),
                 icon: const Icon(Icons.camera_alt_rounded),
-                label: const Text("Camera"),
+                label: Text(isBm ? "Kamera" : "Camera"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -326,7 +355,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => _pickImage(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library_outlined),
-                label: const Text("Gallery"),
+                label: Text(isBm ? "Galeri" : "Gallery"),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.border, width: 1.5),
@@ -339,12 +368,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SizedBox(height: 26),
 
-        const Align(
+        Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            'Recent Scans',
-            style: TextStyle(
-              fontSize: 18,
+            isBm ? 'Sejarah Imbasan' : 'Recent Scans',
+            style: const TextStyle(
+              fontSize: 17,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
@@ -367,17 +396,23 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.history, color: AppColors.primary),
-                SizedBox(width: 10),
+                const Icon(Icons.history, color: AppColors.primary),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'View your scan history',
-                    style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
+                    isBm
+                        ? 'Lihat sejarah imbasan anda'
+                        : 'View your scan history',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.textSecondary),
+                const Icon(Icons.arrow_forward_ios,
+                    size: 16, color: AppColors.textSecondary),
               ],
             ),
           ),
@@ -391,11 +426,16 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               color: AppColors.danger.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.danger.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: AppColors.danger.withValues(alpha: 0.5),
+              ),
             ),
             child: Text(
               _errorMessage!,
-              style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           const SizedBox(height: 20),
