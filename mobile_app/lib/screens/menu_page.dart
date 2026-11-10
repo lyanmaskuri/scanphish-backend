@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
 import 'welcome_page.dart';
@@ -78,6 +79,16 @@ class MenuPage extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (_) => const WelcomePage()),
         (route) => false,
+      );
+    }
+  }
+
+  Future<void> _openDashboard(BuildContext context) async {
+    final uri = Uri.parse('https://scanphish-dashboard.vercel.app/');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open web dashboard.')),
       );
     }
   }
@@ -261,6 +272,17 @@ class MenuPage extends StatelessWidget {
                   const Divider(color: AppColors.border, height: 1),
 
                   _buildMenuItem(
+                    title: isBm ? 'Papan Pemuka Web' : 'Web Dashboard',
+                    trailing: const Icon(
+                      Icons.open_in_new_rounded,
+                      size: 19,
+                      color: AppColors.primary,
+                    ),
+                    onTap: () => _openDashboard(context),
+                  ),
+                  const Divider(color: AppColors.border, height: 1),
+
+                  _buildMenuItem(
                     title: isBm ? 'Log Keluar' : 'Logout',
                     textColor: AppColors.danger,
                     onTap: () => _confirmLogout(context, isBm),
@@ -292,19 +314,26 @@ class MenuPage extends StatelessWidget {
     required String title,
     required VoidCallback onTap,
     Color? textColor,
+    Widget? trailing,
   }) {
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 18),
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: textColor ?? AppColors.primary,
-            letterSpacing: 0.2,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: textColor ?? AppColors.primary,
+                letterSpacing: 0.2,
+              ),
+            ),
+            if (trailing != null) trailing,
+          ],
         ),
       ),
     );
