@@ -7,16 +7,79 @@ import 'welcome_page.dart';
 class MenuPage extends StatelessWidget {
   const MenuPage({super.key});
 
-  Future<void> _logout(BuildContext context) async {
-    try {
-      await Supabase.instance.client.auth.signOut();
-    } catch (_) {}
-    if (!context.mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const WelcomePage()),
-      (route) => false,
+  Future<void> _confirmLogout(BuildContext context, bool isBm) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            const Icon(Icons.logout_rounded, color: AppColors.danger, size: 24),
+            const SizedBox(width: 10),
+            Text(
+              isBm ? 'Log Keluar' : 'Logout',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          isBm
+              ? 'Adakah anda pasti mahu log keluar daripada akaun anda?'
+              : 'Are you sure you want to log out of your account?',
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: AppColors.textSecondary,
+            height: 1.4,
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              isBm ? 'Batal' : 'Cancel',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            ),
+            child: Text(
+              isBm ? 'Log Keluar' : 'Logout',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
     );
+
+    if (confirmed == true && context.mounted) {
+      try {
+        await Supabase.instance.client.auth.signOut();
+      } catch (_) {}
+      if (!context.mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const WelcomePage()),
+        (route) => false,
+      );
+    }
   }
 
   void _showHowToUse(BuildContext context, bool isBm) {
@@ -200,7 +263,7 @@ class MenuPage extends StatelessWidget {
                   _buildMenuItem(
                     title: isBm ? 'Log Keluar' : 'Logout',
                     textColor: AppColors.danger,
-                    onTap: () => _logout(context),
+                    onTap: () => _confirmLogout(context, isBm),
                   ),
                   const Divider(color: AppColors.border, height: 1),
 
