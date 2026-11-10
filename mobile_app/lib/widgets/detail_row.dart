@@ -5,166 +5,91 @@ class DetailRow extends StatelessWidget {
   final String label;
   final String status;
   final String subtitle;
-  final VoidCallback? onTap;
-  final bool isLink;
 
   const DetailRow({
     super.key,
     required this.label,
     required this.status,
     required this.subtitle,
-    this.onTap,
-    this.isLink = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isBad = status == "Suspicious";
-    final color =
-        isBad
+    final isPhishing = status.toLowerCase() == "phishing";
+    final isSuspicious = status.toLowerCase() == "suspicious";
+
+    final color = isPhishing
+        ? AppColors.danger
+        : isSuspicious
             ? AppColors.warning
-            : status == "Phishing"
-            ? AppColors.danger
             : AppColors.safe;
 
-    final isPhishing = status == "Phishing";
-    final card = Container(
+    return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.border,
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (isLink) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 2, right: 10),
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      isPhishing || isBad
-                          ? Icons.link_off_rounded
-                          : Icons.link_rounded,
-                      size: 18,
-                      color: color,
-                    ),
-                  ),
-                ),
-              ],
-              Expanded(
-                child: Text(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SelectableText(
                   label,
-                  style: TextStyle(
-                    color: isLink ? AppColors.primary : AppColors.textPrimary,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    decoration: isLink ? TextDecoration.underline : null,
-                    decorationColor: AppColors.primary.withValues(alpha: 0.5),
-                  ),
-                  softWrap: true,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: color.withValues(alpha: 0.3)),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 10.5,
+                    height: 1.35,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            softWrap: true,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
-          if (isLink && !(isPhishing || isBad)) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.09),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isPhishing || isBad
-                        ? Icons.security_rounded
-                        : Icons.open_in_new_rounded,
-                    size: 14,
-                    color: color,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      isPhishing || isBad
-                          ? 'Threat blocked • Tap to see why'
-                          : 'Verified • Tap to open safely',
-                      softWrap: true,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      height: 1.35,
                     ),
                   ),
                 ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: color.withValues(alpha: 0.25)),
+            ),
+            child: Text(
+              status,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.bold,
+                fontSize: 11,
+                letterSpacing: 0.2,
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
-
-    if (onTap != null) {
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: card,
-        ),
-      );
-    }
-
-    return card;
   }
 }

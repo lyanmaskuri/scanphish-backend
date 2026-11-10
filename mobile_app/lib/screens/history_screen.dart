@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/history_service.dart';
 import '../theme/app_theme.dart';
+import 'result_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -126,73 +127,113 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 final linkText =
                     urlMatches.isNotEmpty
                         ? urlMatches.first +
-                            (urlMatches.length > 1 ? '  (+)' : '')
+                            (urlMatches.length > 1
+                                ? '  (+${urlMatches.length - 1})'
+                                : '')
                         : 'No link found';
 
-                final tile = Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
+                final tile = Material(
+                  color: Colors.transparent,
+                  child: InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              linkText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tagColor.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: tagColor.withValues(alpha: 0.3),
-                              ),
-                            ),
-                            child: Text(
-                              tagText,
-                              style: TextStyle(
-                                color: tagColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (createdAt != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          createdAt.length >= 10
-                              ? createdAt.substring(0, 10)
-                              : createdAt,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
+                    onTap: () {
+                      final rawResult = scan['result'];
+                      final Map<String, dynamic> resultMap = (rawResult is Map)
+                          ? Map<String, dynamic>.from(rawResult)
+                          : {
+                              'overall_verdict': verdict.toLowerCase(),
+                              'urls_found': urlMatches
+                                  .map((u) => {
+                                        'url': u,
+                                        'verdict': verdict.toLowerCase(),
+                                        'is_phishing': isPhishing,
+                                        'is_suspicious': isSuspicious,
+                                      })
+                                  .toList(),
+                            };
+
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ResultScreen(
+                            result: resultMap,
+                            extractedText: content,
                           ),
                         ),
-                      ],
-                    ],
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  linkText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: tagColor.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: tagColor.withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                child: Text(
+                                  tagText,
+                                  style: TextStyle(
+                                    color: tagColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 10.5,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 18,
+                                color: AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
+                          if (createdAt != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              createdAt.length >= 10
+                                  ? createdAt.substring(0, 10)
+                                  : createdAt,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 );
                 final id = scan['id'];

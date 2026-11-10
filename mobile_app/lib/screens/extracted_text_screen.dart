@@ -46,7 +46,7 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,39 +54,43 @@ class _ExtractedTextScreenState extends State<ExtractedTextScreen> {
               const Text(
                 'Check the text before scanning',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
 
               const Text(
                 'Correct any OCR mistakes, then start the phishing scan.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
 
               TextField(
                 controller: _textController,
-                minLines: 12,
-                maxLines: 20,
+                minLines: 8,
+                maxLines: 16,
                 textAlignVertical: TextAlignVertical.top,
                 keyboardType: TextInputType.multiline,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13,
-                  height: 1.4,
+                  fontSize: 14,
+                  height: 1.45,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Extracted text will appear here',
                   hintStyle: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
-                  contentPadding: const EdgeInsets.all(12),
+                  contentPadding: const EdgeInsets.all(14),
                   filled: true,
                   fillColor: AppColors.surface,
                   border: OutlineInputBorder(
