@@ -99,15 +99,19 @@ class MenuPage extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
         decoration: const BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Center(
               child: Container(
                 width: 40,
@@ -149,6 +153,13 @@ class MenuPage extends StatelessWidget {
                   ? 'Model pintar AI ScanPhish akan mengimbas kata kunci dan pautan untuk mengesan tanda scam.'
                   : 'ScanPhish AI model will evaluate message wording and links for scam indicators.',
             ),
+            _buildStep(
+              number: '4',
+              title: isBm ? 'Pantau di Web Dashboard' : 'Monitor on Web Dashboard',
+              desc: isBm
+                  ? 'Anda boleh melawat Papan Pemuka Web untuk memantau ancaman terkini dan senarai pautan scam yang dikesan komuniti secara masa nyata.'
+                  : 'Visit the Web Dashboard to view real-time threat stats and verified scam links detected across the community.',
+            ),
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
@@ -171,7 +182,8 @@ class MenuPage extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   static Widget _buildStep({
