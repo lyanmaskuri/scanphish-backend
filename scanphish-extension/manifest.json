@@ -21,24 +21,13 @@
     "webNavigation",
     "storage",
     "tabs",
-    "notifications"
+    "notifications",
+    "alarms"
   ],
   "host_permissions": [
-    "<all_urls>",
-    "https://zilavlrjmyogqwwlwxqd.supabase.co/*"
+    "*://*/*"
   ],
   "background": {
     "service_worker": "background.js"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "blocked.html",
-        "icons/*"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
-    }
-  ]
+  }
 }
