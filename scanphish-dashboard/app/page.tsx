@@ -20,6 +20,7 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isLive, setIsLive] = useState(false);
   const [todayStr, setTodayStr] = useState("");
+  const [showExtensionModal, setShowExtensionModal] = useState(false);
 
   useEffect(() => {
     setTodayStr(new Date().toISOString().slice(0, 10));
@@ -237,6 +238,71 @@ export default function Home() {
           </div>
         </div>
 
+        {/* ScanPhish Browser Extension Announcement Banner */}
+        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-xl p-4 sm:p-5 shadow-sm mb-5 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xl shrink-0">
+              🛡️
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-white">
+                  Active Laptop Protection: ScanPhish Browser Extension
+                </h3>
+                <span className="bg-blue-500/20 text-blue-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-blue-500/30">
+                  Chrome & Edge • Manifest V3
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Block phishing links automatically before your browser can open them. Real-time protection connected directly to our community threat database.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
+            <button
+              onClick={() => setShowExtensionModal(true)}
+              className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition shadow-sm"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              How to Install
+            </button>
+            <a
+              href="https://github.com/lyanmaskuri/scanphish-backend/tree/main/scanphish-extension"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition shadow-sm"
+            >
+              GitHub Source
+              <svg
+                className="w-3.5 h-3.5 text-slate-400"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+
         {/* Submissions Section Header */}
         <div className="flex items-center justify-between mb-3 px-1">
           <div>
@@ -332,6 +398,92 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+      {/* Extension Installation Guide Modal */}
+      {showExtensionModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative">
+            <button
+              onClick={() => setShowExtensionModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition"
+              aria-label="Close"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
+                🛡️
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Install ScanPhish Extension</h3>
+                <p className="text-xs text-slate-500">Real-time Phishing Blocker for Chrome & Edge</p>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+              ScanPhish protects your laptop by intercepting phishing and scam URLs before the browser loads them.
+            </p>
+
+            <div className="space-y-3 mb-6 text-xs sm:text-sm">
+              <div className="flex gap-3 items-start p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  1
+                </span>
+                <div>
+                  <p className="font-semibold text-slate-800">Open Extensions Settings</p>
+                  <p className="text-slate-500 text-xs mt-0.5">
+                    Navigate to <code className="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800 font-mono">chrome://extensions</code> in Google Chrome or <code className="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800 font-mono">edge://extensions</code> in Microsoft Edge.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 items-start p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  2
+                </span>
+                <div>
+                  <p className="font-semibold text-slate-800">Enable Developer Mode</p>
+                  <p className="text-slate-500 text-xs mt-0.5">
+                    Toggle on the <strong>Developer mode</strong> switch at the top-right corner of the extensions page.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 items-start p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  3
+                </span>
+                <div>
+                  <p className="font-semibold text-slate-800">Load Unpacked Extension</p>
+                  <p className="text-slate-500 text-xs mt-0.5">
+                    Click <strong>Load unpacked</strong> and select the <code className="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800 font-mono">scanphish-extension</code> folder from the project directory.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+              <a
+                href="https://github.com/lyanmaskuri/scanphish-backend/tree/main/scanphish-extension"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 underline"
+              >
+                View Repository Files &rarr;
+              </a>
+              <button
+                onClick={() => setShowExtensionModal(false)}
+                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
