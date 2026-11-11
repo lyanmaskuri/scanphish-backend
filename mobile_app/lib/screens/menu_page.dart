@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/language_service.dart';
-import '../services/sms_alert_service.dart';
 import '../theme/app_theme.dart';
 import 'welcome_page.dart';
 
@@ -292,33 +291,6 @@ class MenuPage extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                     onTap: () => _openDashboard(context),
-                  ),
-                  const Divider(color: AppColors.border, height: 1),
-
-                  _buildMenuItem(
-                    title: isBm ? 'Uji Amaran SMS Masuk' : 'Test Real-Time Alert',
-                    trailing: const Icon(
-                      Icons.notification_important_rounded,
-                      size: 20,
-                      color: AppColors.danger,
-                    ),
-                    onTap: () async {
-                      Navigator.pop(context);
-                      await SmsAlertService.instance.simulateAlert();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              isBm
-                                  ? 'Amaran ancaman dihantar! Sila tarik talam notifikasi telefon anda.'
-                                  : 'Threat alert sent! Check your phone notification tray.',
-                            ),
-                            backgroundColor: AppColors.danger,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      }
-                    },
                   ),
                   const Divider(color: AppColors.border, height: 1),
 

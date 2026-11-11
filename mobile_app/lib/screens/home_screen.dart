@@ -6,7 +6,6 @@ import '../services/ocr_service.dart';
 import '../services/api_service.dart';
 import '../services/history_service.dart';
 import '../services/language_service.dart';
-import '../services/sms_alert_service.dart';
 import '../theme/app_theme.dart';
 import 'extracted_text_screen.dart';
 import 'result_screen.dart';
@@ -28,20 +27,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool _isProcessing = false;
   String? _errorMessage;
-
-  @override
-  void initState() {
-    super.initState();
-    SmsAlertService.instance.init(
-      onThreatTapped: (message, url) {
-        if (!mounted) return;
-        _processMessageDirectly(message);
-      },
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      SmsAlertService.instance.requestPermissions();
-    });
-  }
 
   @override
   void dispose() {
@@ -180,45 +165,6 @@ class _HomeScreenState extends State<HomeScreen> {
         _isProcessing = false;
         _errorMessage = "Something went wrong: $e";
       });
-    }
-  }
-
-  Future<void> _processMessageDirectly(String text) async {
-    if (text.trim().isEmpty) return;
-    setState(() {
-      _errorMessage = null;
-      _isProcessing = true;
-    });
-
-    try {
-      final result = await _apiService.scanText(text.trim());
-
-      await _historyService.saveScan(
-        content: text.trim(),
-        verdict: result['overall_verdict'] ?? 'unknown',
-        result: result,
-      );
-
-      setState(() => _isProcessing = false);
-
-      if (!mounted) return;
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ResultScreen(
-            result: result,
-            extractedText: text.trim(),
-          ),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-          _errorMessage = "Something went wrong: $e";
-        });
-      }
     }
   }
 
