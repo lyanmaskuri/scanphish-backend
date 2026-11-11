@@ -21,10 +21,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (enabled) {
       statusBadge.className = "status-pill";
-      statusText.textContent = "Aktif";
+      statusText.textContent = "Active";
     } else {
       statusBadge.className = "status-pill disabled";
-      statusText.textContent = "Dimatikan";
+      statusText.textContent = "Disabled";
     }
 
     if (threatCount) {
@@ -69,15 +69,15 @@ document.addEventListener("DOMContentLoaded", () => {
       { action: "CHECK_URL", url: rawUrl },
       (res) => {
         btnCheck.disabled = false;
-        btnCheck.textContent = "Semak";
+        btnCheck.textContent = "Scan";
         scanResult.style.display = "block";
 
         if (res && res.matched) {
           scanResult.className = "result-phish";
-          scanResult.innerHTML = `⚠️ <strong>BAHAYA:</strong> Dikesan sebagai pautan Phishing (${res.type})!`;
+          scanResult.innerHTML = `⚠️ <strong>DANGER:</strong> Detected as Phishing link (${res.type})!`;
         } else {
           scanResult.className = "result-safe";
-          scanResult.innerHTML = `✅ <strong>SELAMAT:</strong> Tiada rekod ancaman dikesan.`;
+          scanResult.innerHTML = `✅ <strong>SAFE:</strong> No threat records detected.`;
         }
       }
     );
@@ -96,26 +96,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Sync DB Now
   btnSync.addEventListener("click", () => {
-    btnSync.textContent = "⏳ Menyegerak...";
+    btnSync.textContent = "⏳ Syncing...";
     btnSync.disabled = true;
 
     chrome.runtime.sendMessage({ action: "SYNC_NOW" }, (res) => {
       btnSync.disabled = false;
       if (res && res.success) {
-        btnSync.textContent = `✅ Disegerak (${res.count} ancaman)`;
+        btnSync.textContent = `✅ Synced (${res.count} threats)`;
         chrome.runtime.sendMessage({ action: "GET_STATUS" }, (status) => {
           updateUI(status);
         });
         setTimeout(() => {
-          btnSync.textContent = "🔄 Segerak Pangkalan Data Sekarang";
+          btnSync.textContent = "🔄 Sync Threat Database Now";
         }, 3000);
       } else {
-        btnSync.textContent = "❌ Gagal Segerak";
+        btnSync.textContent = "❌ Sync Failed";
         setTimeout(() => {
-          btnSync.textContent = "🔄 Segerak Pangkalan Data Sekarang";
+          btnSync.textContent = "🔄 Sync Threat Database Now";
         }, 3000);
       }
     });
   });
 });
-

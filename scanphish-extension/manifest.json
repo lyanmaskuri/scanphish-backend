@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ScanPhish - Real-Time Phishing Protection",
   "version": "1.0.0",
-  "description": "Perlindungan masa-nyata sekatan laman web phishing dan scam untuk pelayar Chrome & Edge.",
+  "description": "Real-time AI and crowdsourced phishing website protection for Chrome & Edge.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

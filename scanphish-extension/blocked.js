@@ -2,7 +2,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
-  const targetUrl = params.get("url") || "Tidak diketahui";
+  const targetUrl = params.get("url") || "Unknown URL";
   const domain = params.get("domain") || "";
 
   const urlDisplay = document.getElementById("blockedUrl");
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnProceedAnyway").addEventListener("click", () => {
     if (
       confirm(
-        "AMARAN KESELAMATAN:\nLaman web ini sangat berbahaya dan berpotensi mencuri kata laluan atau maklumat perbankan anda.\n\nAdakah anda pasti mahu meneruskan?"
+        "SECURITY WARNING:\nThis website is classified as hazardous and may attempt to steal your passwords or banking information.\n\nAre you sure you want to proceed?"
       )
     ) {
       chrome.runtime.sendMessage(
@@ -56,4 +56,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-

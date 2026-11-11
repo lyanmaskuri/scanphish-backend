@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -264,12 +264,12 @@
     </div>
     <div class="status-pill" id="statusBadge">
       <span class="status-dot"></span>
-      <span id="statusText">Aktif</span>
+      <span id="statusText">Active</span>
     </div>
   </div>
 
   <div class="toggle-row">
-    <span class="toggle-label">Perlindungan Masa-Nyata</span>
+    <span class="toggle-label">Real-Time Protection</span>
     <label class="switch">
       <input type="checkbox" id="toggleProtection" checked>
       <span class="slider"></span>
@@ -279,19 +279,19 @@
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-value" id="threatCount">0</div>
-      <div class="stat-label">Ancaman Cloud</div>
+      <div class="stat-label">Cloud Threats</div>
     </div>
     <div class="stat-card red">
       <div class="stat-value" id="totalBlocked">0</div>
-      <div class="stat-label">Disekat di PC Ini</div>
+      <div class="stat-label">Blocked on This PC</div>
     </div>
   </div>
 
   <div class="scanner-box">
-    <div class="scanner-title">Uji / Semak URL Pantas</div>
+    <div class="scanner-title">Quick URL Scan</div>
     <div class="input-group">
-      <input type="text" id="urlInput" placeholder="Masukkan URL...">
-      <button class="btn-scan" id="btnCheck">Semak</button>
+      <input type="text" id="urlInput" placeholder="Enter URL to check...">
+      <button class="btn-scan" id="btnCheck">Scan</button>
     </div>
     <div id="scanResult"></div>
   </div>
@@ -304,10 +304,10 @@
         <rect x="14" y="14" width="7" height="7"></rect>
         <rect x="3" y="14" width="7" height="7"></rect>
       </svg>
-      Buka Papan Pemuka Web
+      Open Web Dashboard
     </button>
     <button class="btn-link btn-sync" id="btnSync">
-      🔄 Segerak Pangkalan Data Sekarang
+      🔄 Sync Threat Database Now
     </button>
   </div>
 
@@ -318,4 +318,3 @@
   <script src="popup.js"></script>
 </body>
 </html>
-

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Akses Disekat - ScanPhish Protection</title>
+  <title>Access Blocked - ScanPhish Protection</title>
   <style>
     * {
       box-sizing: border-box;
@@ -202,21 +202,21 @@
 
     <div>
       <span class="tag">ScanPhish Real-Time Shield</span>
-      <h1>Akses Disekat: Laman Web Phishing</h1>
+      <h1>Access Blocked: Phishing Website</h1>
       <p class="subtitle">
-        Pelayar anda telah dihalang daripada membuka laman web ini kerana ia telah disahkan sebagai laman 
-        <strong>penipuan (phishing / scam)</strong> dalam pangkalan data ancaman siber ScanPhish.
+        Your browser was prevented from visiting this webpage because it has been identified as a 
+        fraudulent <strong>phishing / scam</strong> site in the ScanPhish cyber threat intelligence database.
       </p>
     </div>
 
     <div class="details-box">
       <div class="detail-row">
-        <span class="detail-label">Pautan yang Dihalang (Blocked URL)</span>
+        <span class="detail-label">Blocked URL</span>
         <span class="detail-value" id="blockedUrl">https://...</span>
       </div>
       <div class="detail-row" style="margin-top: 8px;">
-        <span class="detail-label">Status Ancaman</span>
-        <span style="color: #ef4444; font-weight: 700; font-size: 13px;">⚠️ BAHAYA TINGGI - PHISHING TERCATAT</span>
+        <span class="detail-label">Threat Classification</span>
+        <span style="color: #ef4444; font-weight: 700; font-size: 13px;">⚠️ HIGH RISK - VERIFIED PHISHING THREAT</span>
       </div>
     </div>
 
@@ -225,7 +225,7 @@
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
-        Kembali ke Laman Selamat
+        Go Back to Safety
       </button>
 
       <button class="btn btn-secondary" id="btnDashboard">
@@ -235,7 +235,7 @@
           <rect x="14" y="14" width="7" height="7"></rect>
           <rect x="3" y="14" width="7" height="7"></rect>
         </svg>
-        Papan Pemuka Web
+        Web Dashboard
       </button>
 
       <button class="btn btn-google" id="btnReportGoogle">
@@ -244,21 +244,21 @@
           <line x1="12" y1="9" x2="12" y2="13"></line>
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
-        Lapor ke Google Safe Browsing
+        Report to Google Safe Browsing
       </button>
     </div>
 
     <div class="footer-note">
-      <span>Dilindungi oleh ScanPhish FYP Project (Manifest V3)</span>
-      <span class="advanced-link" id="toggleAdvanced">Lanjutan (Advanced)</span>
+      <span>Protected by ScanPhish FYP Project (Manifest V3)</span>
+      <span class="advanced-link" id="toggleAdvanced">Advanced</span>
     </div>
 
     <div id="advancedSection">
       <p style="margin-bottom: 8px;">
-        Jika anda seorang penyelidik siber atau percaya ini adalah pengesanan positif palsu (false positive):
+        If you are a cybersecurity researcher or believe this detection is a false positive:
       </p>
       <button id="btnProceedAnyway" style="background: none; border: 1px solid #ef4444; color: #ef4444; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px;">
-        Teruskan juga ke pautan ini (Beresiko)
+        Proceed to this URL anyway (Unsafe)
       </button>
     </div>
   </div>
@@ -266,4 +266,3 @@
   <script src="blocked.js"></script>
 </body>
 </html>
-
