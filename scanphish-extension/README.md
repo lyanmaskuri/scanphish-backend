@@ -46,3 +46,4 @@ Hanya perlukan **3 langkah mudah**:
 1. Pastikan extension aktif.
 2. Cuba buka mana-mana pautan phishing yang tersenarai di Papan Pemuka Web ScanPhish (`https://scanphish-dashboard.vercel.app/`).
 3. Anda akan melihat pelayar secara automatik membatalkan pautan tersebut dan memaparkan skrin amaran merah: **"Akses Disekat: Laman Web Phishing"**!
+
