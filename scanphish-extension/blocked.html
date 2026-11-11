@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Access Blocked - ScanPhish Protection</title>
+  <title>Deceptive site ahead - ScanPhish</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,254 +12,162 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     body {
-      background: radial-gradient(circle at 50% 20%, #1f070b 0%, #0d0e12 60%, #050608 100%);
-      color: #f1f5f9;
+      background-color: #d93025; /* Official Chrome Security Red */
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      padding: 24px;
+      align-items: center;
+      padding: 40px 24px;
     }
-    .container {
-      max-width: 680px;
+    .wrapper {
+      max-width: 620px;
       width: 100%;
-      background: rgba(18, 20, 29, 0.85);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 25px 60px -15px rgba(239, 68, 68, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.05);
-      animation: fadeIn 0.3s ease-out;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .shield-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(185, 28, 28, 0.4) 100%);
-      border: 2px solid #ef4444;
-      box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
+    .icon-container {
       margin-bottom: 24px;
     }
-    .shield-badge svg {
-      width: 36px;
-      height: 36px;
+    .icon-container svg {
+      width: 56px;
+      height: 56px;
       fill: none;
-      stroke: #fca5a5;
+      stroke: #ffffff;
       stroke-width: 2.2;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .tag {
-      display: inline-block;
-      padding: 4px 12px;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #fca5a5;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      border-radius: 9999px;
-      margin-bottom: 12px;
-    }
     h1 {
-      font-size: 28px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.25;
-      margin-bottom: 8px;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      line-height: 1.2;
     }
-    .subtitle {
+    p {
       font-size: 15px;
-      color: #94a3b8;
       line-height: 1.6;
-      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 16px;
     }
-    .details-box {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(51, 65, 85, 0.8);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 28px;
-    }
-    .detail-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-    .detail-row:last-child {
-      margin-bottom: 0;
-    }
-    .detail-label {
-      font-size: 11px;
+    .url-highlight {
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #64748b;
-    }
-    .detail-value {
-      font-size: 14px;
-      color: #f87171;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-decoration: underline;
       word-break: break-all;
     }
-    .actions {
+    .notice-box {
+      background: rgba(0, 0, 0, 0.12);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin: 20px 0 28px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #ffffff;
+    }
+    .button-group {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-top: 10px;
     }
     .btn {
-      flex: 1;
-      min-width: 180px;
-      padding: 13px 20px;
-      border-radius: 10px;
+      padding: 10px 20px;
+      border-radius: 4px;
       font-size: 14px;
-      font-weight: 600;
-      text-align: center;
+      font-weight: 500;
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: background 0.15s ease;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: none;
+      gap: 6px;
     }
-    .btn-primary {
-      background: #2563eb;
+    .btn-white {
+      background-color: #ffffff;
+      color: #d93025;
+      border: 1px solid #ffffff;
+      font-weight: 600;
+    }
+    .btn-white:hover {
+      background-color: #f1f3f4;
+    }
+    .btn-outline {
+      background-color: transparent;
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.6);
     }
-    .btn-primary:hover {
-      background: #1d4ed8;
-      transform: translateY(-1px);
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      border-color: #ffffff;
     }
-    .btn-secondary {
-      background: rgba(30, 41, 59, 0.9);
-      color: #e2e8f0;
-      border: 1px solid #475569;
+    .details-link {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-left: 8px;
     }
-    .btn-secondary:hover {
-      background: #334155;
+    .details-link:hover {
       color: #ffffff;
     }
-    .btn-google {
-      background: rgba(220, 38, 38, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-    .btn-google:hover {
-      background: rgba(220, 38, 38, 0.28);
-    }
-    .footer-note {
-      font-size: 12px;
-      color: #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(51, 65, 85, 0.5);
+    #detailsBox {
+      display: none;
+      margin-top: 24px;
       padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
     }
-    .advanced-link {
-      color: #94a3b8;
+    .proceed-link {
+      color: rgba(255, 255, 255, 0.75);
       text-decoration: underline;
       cursor: pointer;
       font-size: 12px;
+      margin-top: 8px;
+      display: inline-block;
     }
-    .advanced-link:hover {
-      color: #f1f5f9;
-    }
-    #advancedSection {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.3);
-      font-size: 12px;
-      color: #94a3b8;
+    .proceed-link:hover {
+      color: #ffffff;
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="shield-badge">
+  <div class="wrapper">
+    <div class="icon-container">
       <svg viewBox="0 0 24 24">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        <line x1="12" y1="8" x2="12" y2="12"/>
-        <line x1="12" y1="16" x2="12.01" y2="16"/>
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
       </svg>
     </div>
 
-    <div>
-      <span class="tag">ScanPhish Real-Time Shield</span>
-      <h1>Access Blocked: Phishing Website</h1>
-      <p class="subtitle">
-        Your browser was prevented from visiting this webpage because it has been identified as a 
-        fraudulent <strong>phishing / scam</strong> site in the ScanPhish cyber threat intelligence database.
+    <h1>Deceptive site ahead</h1>
+
+    <p>
+      Attackers on <span class="url-highlight" id="blockedUrl">this website</span> may trick you into doing 
+      something dangerous like installing software or revealing personal information 
+      (for example, passwords, phone numbers, or credit card details).
+    </p>
+
+    <div class="notice-box">
+      <strong>ScanPhish Protection:</strong> This URL matches verified phishing records in the crowdsourced threat database. Access was blocked automatically.
+    </div>
+
+    <div class="button-group">
+      <button class="btn btn-white" id="btnGoBack">Back to safety</button>
+      <button class="btn btn-outline" id="btnDashboard">Web Dashboard</button>
+      <button class="btn btn-outline" id="btnReportGoogle">Report to Google</button>
+      <span class="details-link" id="toggleDetails">Details</span>
+    </div>
+
+    <div id="detailsBox">
+      <p>
+        ScanPhish actively protects users by checking visited URLs against its real-time machine learning threat classification engine and Supabase community intelligence.
       </p>
-    </div>
-
-    <div class="details-box">
-      <div class="detail-row">
-        <span class="detail-label">Blocked URL</span>
-        <span class="detail-value" id="blockedUrl">https://...</span>
-      </div>
-      <div class="detail-row" style="margin-top: 8px;">
-        <span class="detail-label">Threat Classification</span>
-        <span style="color: #ef4444; font-weight: 700; font-size: 13px;">⚠️ HIGH RISK - VERIFIED PHISHING THREAT</span>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="btn btn-primary" id="btnGoBack">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        Go Back to Safety
-      </button>
-
-      <button class="btn btn-secondary" id="btnDashboard">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
-        </svg>
-        Web Dashboard
-      </button>
-
-      <button class="btn btn-google" id="btnReportGoogle">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-          <line x1="12" y1="9" x2="12" y2="13"></line>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>
-        Report to Google Safe Browsing
-      </button>
-    </div>
-
-    <div class="footer-note">
-      <span>Protected by ScanPhish FYP Project (Manifest V3)</span>
-      <span class="advanced-link" id="toggleAdvanced">Advanced</span>
-    </div>
-
-    <div id="advancedSection">
-      <p style="margin-bottom: 8px;">
-        If you are a cybersecurity researcher or believe this detection is a false positive:
-      </p>
-      <button id="btnProceedAnyway" style="background: none; border: 1px solid #ef4444; color: #ef4444; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px;">
-        Proceed to this URL anyway (Unsafe)
-      </button>
+      <a class="proceed-link" id="btnProceedAnyway">If you understand the risks, you can visit this unsafe site anyway.</a>
     </div>
   </div>
 
