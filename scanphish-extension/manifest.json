@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "ScanPhish - Real-Time Phishing Protection",
+  "version": "1.0.0",
+  "description": "Perlindungan masa-nyata sekatan laman web phishing dan scam untuk pelayar Chrome & Edge.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "ScanPhish Protection"
+  },
+  "permissions": [
+    "webNavigation",
+    "storage",
+    "tabs",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://zilavlrjmyogqwwlwxqd.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html",
+        "icons/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
