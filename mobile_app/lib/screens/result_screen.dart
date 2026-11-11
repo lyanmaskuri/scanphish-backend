@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/detail_row.dart';
@@ -13,6 +14,78 @@ class ResultScreen extends StatelessWidget {
     required this.result,
     this.extractedText,
   });
+
+  Future<void> _reportToGoogle(
+    BuildContext context,
+    String targetUrl,
+    bool isBm,
+  ) async {
+    final cleanUrl = targetUrl.trim();
+    if (cleanUrl.isEmpty) return;
+
+    final encoded = Uri.encodeComponent(cleanUrl);
+    final uri = Uri.parse(
+      'https://safebrowsing.google.com/safebrowsing/report_phish/?url=$encoded',
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isBm
+              ? 'Membuka Google Safe Browsing (URL siap diisi automatik)...'
+              : 'Opening Google Safe Browsing (URL pre-filled automatically)...',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isBm ? 'Gagal membuka pelayar web.' : 'Could not launch browser.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _reportToMyCert(
+    BuildContext context,
+    String targetUrl,
+    bool isBm,
+  ) async {
+    final uri = Uri.parse(
+      'https://www.mycert.org.my/portal/full?id=db4044ff-c7c4-406a-a28a-75a0dfc812d1',
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isBm
+              ? 'Membuka Portal Aduan Cyber999 / MyCERT...'
+              : 'Opening Cyber999 / MyCERT Incident Portal...',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isBm ? 'Gagal membuka pelayar web.' : 'Could not launch browser.',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +109,17 @@ class ResultScreen extends StatelessWidget {
         : extractedText!
             .replaceAll(RegExp(r'https?://\S+', caseSensitive: false), '')
             .contains(RegExp(r'[A-Za-z0-9]'));
+
+    final String threatUrl = urlsFound.isNotEmpty
+        ? (urlsFound.firstWhere(
+              (u) =>
+                  u['verdict'] == 'phishing' ||
+                  u['is_phishing'] == true ||
+                  u['verdict'] == 'suspicious',
+              orElse: () => urlsFound.first,
+            )?['url']?.toString() ??
+            '')
+        : '';
 
     final lang = LanguageService.instance;
 
@@ -225,6 +309,143 @@ class ResultScreen extends StatelessWidget {
                         ].join('\n'),
                       );
                     }),
+                  ],
+
+                  // Threat Defense & 1-Click Reporting Card
+                  if (threatUrl.isNotEmpty && (isPhishing || isSuspicious)) ...[
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.danger.withValues(alpha: 0.35),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.danger.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.security_rounded,
+                                color: AppColors.danger,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  isBm
+                                      ? 'Tindakan Sekatan & Laporan'
+                                      : 'Threat Defense & Reporting',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            isBm
+                                ? 'Pautan ini automatik disiarkan ke Papan Pemuka Komuniti. Anda boleh menghantar laporan sekatan global (pautan siap diisi automatik) ke pihak berkuasa:'
+                                : 'This link is automatically broadcasted to the Community Dashboard. You can submit an automated global block report to authorities:',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _reportToGoogle(
+                                    context,
+                                    threatUrl,
+                                    isBm,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.g_mobiledata_rounded,
+                                    size: 22,
+                                    color: AppColors.danger,
+                                  ),
+                                  label: Text(
+                                    isBm ? 'Lapor Google' : 'Report Google',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.danger,
+                                    side: BorderSide(
+                                      color: AppColors.danger
+                                          .withValues(alpha: 0.4),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                      horizontal: 8,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _reportToMyCert(
+                                    context,
+                                    threatUrl,
+                                    isBm,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.flag_rounded,
+                                    size: 16,
+                                    color: AppColors.primary,
+                                  ),
+                                  label: Text(
+                                    isBm ? 'Lapor MyCERT' : 'Report MyCERT',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.primary,
+                                    side: BorderSide(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.4),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                      horizontal: 8,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
 
                   const SizedBox(height: 26),
