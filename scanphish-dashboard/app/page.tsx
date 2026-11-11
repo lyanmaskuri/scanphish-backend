@@ -238,22 +238,22 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ScanPhish Browser Extension Announcement Banner */}
-        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-xl p-4 sm:p-5 shadow-sm mb-5 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* ScanPhish Browser Extension Announcement Banner (Clean Light Theme) */}
+        <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm mb-5 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xl shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-xl shrink-0">
               🛡️
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm sm:text-base font-bold text-white">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
                   Active Laptop Protection: ScanPhish Browser Extension
                 </h3>
-                <span className="bg-blue-500/20 text-blue-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-blue-500/30">
+                <span className="bg-blue-50 text-blue-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-blue-200">
                   Chrome & Edge • Manifest V3
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
                 Block phishing links automatically before your browser can open them. Real-time protection connected directly to our community threat database.
               </p>
             </div>
@@ -262,7 +262,7 @@ export default function Home() {
           <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
             <button
               onClick={() => setShowExtensionModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition shadow-sm"
             >
               <svg
                 className="w-4 h-4"
@@ -283,11 +283,11 @@ export default function Home() {
               href="https://github.com/lyanmaskuri/scanphish-backend/tree/main/scanphish-extension"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition shadow-sm"
             >
               GitHub Source
               <svg
-                className="w-3.5 h-3.5 text-slate-400"
+                className="w-3.5 h-3.5 text-slate-500"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
