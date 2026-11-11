@@ -53,40 +53,6 @@ class ResultScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _reportToMyCert(
-    BuildContext context,
-    String targetUrl,
-    bool isBm,
-  ) async {
-    final uri = Uri.parse(
-      'https://www.mycert.org.my/portal/full?id=db4044ff-c7c4-406a-a28a-75a0dfc812d1',
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isBm
-              ? 'Membuka Portal Aduan Cyber999 / MyCERT...'
-              : 'Opening Cyber999 / MyCERT Incident Portal...',
-        ),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isBm ? 'Gagal membuka pelayar web.' : 'Could not launch browser.',
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final verdict = result['overall_verdict'] ?? 'unknown';
@@ -345,8 +311,8 @@ class ResultScreen extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   isBm
-                                      ? 'Tindakan Sekatan & Laporan'
-                                      : 'Threat Defense & Reporting',
+                                      ? 'Laporan ke Google Safe Browsing'
+                                      : 'Report to Google Safe Browsing',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
@@ -359,8 +325,8 @@ class ResultScreen extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             isBm
-                                ? 'Pautan ini automatik disiarkan ke Papan Pemuka Komuniti. Anda boleh menghantar laporan sekatan global (pautan siap diisi automatik) ke pihak berkuasa:'
-                                : 'This link is automatically broadcasted to the Community Dashboard. You can submit an automated global block report to authorities:',
+                                ? 'Pautan ini automatik disiarkan ke Papan Pemuka Komuniti. Tekan butang di bawah untuk menghantar laporan rasmi ke Google (URL siap diisi automatik) bagi memohon sekatan global pada peranti Chrome & Android.'
+                                : 'This link is automatically broadcasted to the Community Dashboard. Tap below to submit an official report to Google (URL pre-filled) to request global blocking on Chrome & Android devices.',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -368,80 +334,42 @@ class ResultScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _reportToGoogle(
-                                    context,
-                                    threatUrl,
-                                    isBm,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.g_mobiledata_rounded,
-                                    size: 22,
-                                    color: AppColors.danger,
-                                  ),
-                                  label: Text(
-                                    isBm ? 'Lapor Google' : 'Report Google',
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.danger,
-                                    side: BorderSide(
-                                      color: AppColors.danger
-                                          .withValues(alpha: 0.4),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 10,
-                                      horizontal: 8,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _reportToGoogle(
+                                context,
+                                threatUrl,
+                                isBm,
+                              ),
+                              icon: const Icon(
+                                Icons.g_mobiledata_rounded,
+                                size: 24,
+                                color: AppColors.danger,
+                              ),
+                              label: Text(
+                                isBm
+                                    ? 'Lapor ke Google Safe Browsing'
+                                    : 'Report to Google Safe Browsing',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _reportToMyCert(
-                                    context,
-                                    threatUrl,
-                                    isBm,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.flag_rounded,
-                                    size: 16,
-                                    color: AppColors.primary,
-                                  ),
-                                  label: Text(
-                                    isBm ? 'Lapor MyCERT' : 'Report MyCERT',
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.primary,
-                                    side: BorderSide(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.4),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 10,
-                                      horizontal: 8,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.danger,
+                                side: BorderSide(
+                                  color: AppColors.danger.withValues(alpha: 0.4),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                  horizontal: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
