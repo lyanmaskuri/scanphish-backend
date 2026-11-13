@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../services/ocr_service.dart';
 import '../services/api_service.dart';
+import '../services/google_vision_service.dart';
 import '../services/history_service.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
@@ -31,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _ocrService.dispose();
+    GoogleVisionService.instance.dispose();
     super.dispose();
   }
 
@@ -108,9 +110,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() => _isProcessing = true);
 
-      // Step 1: OCR - extract text from the image (on-device)
+      // Step 1: Extract text using Google Cloud Vision (with fallback)
       final extractedText = _normalizeOcrUrls(
-        await _ocrService.extractText(croppedFile.path),
+        await GoogleVisionService.instance.extractText(croppedFile.path),
       );
 
       if (extractedText.isEmpty) {
@@ -122,25 +124,12 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      setState(() => _isProcessing = false);
-      if (!mounted) return;
+      // Step 2: Directly send extracted text to backend classification (bypassing manual edit)
+      final result = await _apiService.scanText(extractedText.trim());
 
-      final confirmedText = await Navigator.push<String>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ExtractedTextScreen(extractedText: extractedText),
-        ),
-      );
-      if (confirmedText == null || confirmedText.trim().isEmpty) return;
-
-      setState(() => _isProcessing = true);
-
-      // Send the user-confirmed text to the backend for phishing classification.
-      final result = await _apiService.scanText(confirmedText.trim());
-
-      //save the scan result to history
+      // Save the scan result to history
       await _historyService.saveScan(
-        content: confirmedText.trim(),
+        content: extractedText.trim(),
         verdict: result['overall_verdict'] ?? 'unknown',
         result: result,
       );
@@ -149,14 +138,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (!mounted) return;
 
-      // Step 3: Navigate to result screen
+      // Step 3: Directly navigate to ResultScreen
       Navigator.push(
         context,
         MaterialPageRoute(
           builder:
               (_) => ResultScreen(
                 result: result,
-                extractedText: confirmedText.trim(),
+                extractedText: extractedText.trim(),
               ),
         ),
       );
