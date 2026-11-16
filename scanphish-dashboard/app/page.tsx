@@ -245,15 +245,72 @@ export default function Home() {
               Showing {filteredLinks.length} verified threats
             </p>
           </div>
-          <span className="text-[11px] text-slate-400 sm:hidden">
-            Scroll horizontally ↔
-          </span>
         </div>
 
-        {/* Realtime Table with Responsive Horizontal Scroll */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        {/* Mobile View: Clean Stacked Cards (Zero Horizontal Scroll!) */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400 text-xs">
+              Loading submissions from database...
+            </div>
+          ) : errorMessage ? (
+            <div className="bg-white rounded-xl border border-red-200 p-4 text-center text-red-600 text-xs">
+              ⚠️ Database Error: {errorMessage}
+            </div>
+          ) : filteredLinks.length === 0 ? (
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400 text-xs">
+              No submissions found. New phishing links will appear here live!
+            </div>
+          ) : (
+            filteredLinks.map((item) => {
+              const isPhishing = item.verdict?.toLowerCase() === "phishing";
+              const isSuspicious = item.verdict?.toLowerCase() === "suspicious";
+
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-2.5 transition-all hover:border-slate-300"
+                >
+                  {/* Top row: ID and Verdict Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-blue-600 text-xs bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                      #{item.id}
+                    </span>
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        isPhishing
+                          ? "bg-red-100 text-red-700 border border-red-200"
+                          : isSuspicious
+                          ? "bg-amber-100 text-amber-800 border border-amber-200"
+                          : "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                      }`}
+                    >
+                      {item.verdict}
+                    </span>
+                  </div>
+
+                  {/* URL cleanly wrapped without horizontal overflow */}
+                  <div className="font-mono text-xs text-slate-800 break-all select-all leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                    {item.url}
+                  </div>
+
+                  {/* Bottom row: Detected timestamp */}
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                    <span>Detected</span>
+                    <span className="font-medium text-slate-600">
+                      {formatDate(item.created_at)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop View: Full Data Table (Visible on md screens and above) */}
+        <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left border-collapse text-xs sm:text-sm">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-100 border-b border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   <th className="py-2.5 px-3.5 w-16">ID</th>
