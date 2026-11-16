@@ -100,8 +100,7 @@ export default function Home() {
     const q = searchTerm.toLowerCase();
     return (
       item.url.toLowerCase().includes(q) ||
-      (item.domain && item.domain.toLowerCase().includes(q)) ||
-      item.id.toString().includes(q)
+      (item.domain && item.domain.toLowerCase().includes(q))
     );
   });
 
@@ -178,7 +177,7 @@ export default function Home() {
             </div>
             <input
               type="text"
-              placeholder="Search by URL, domain, or ID..."
+              placeholder="Search by URL or domain..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm transition"
@@ -271,13 +270,10 @@ export default function Home() {
                   key={item.id}
                   className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-2.5 transition-all hover:border-slate-300"
                 >
-                  {/* Top row: ID and Verdict Badge */}
+                  {/* Top row: Verdict Badge and Detected timestamp */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-blue-600 text-xs bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
-                      #{item.id}
-                    </span>
                     <span
-                      className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-block px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider ${
                         isPhishing
                           ? "bg-red-100 text-red-700 border border-red-200"
                           : isSuspicious
@@ -287,19 +283,14 @@ export default function Home() {
                     >
                       {item.verdict}
                     </span>
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      {formatDate(item.created_at)}
+                    </span>
                   </div>
 
                   {/* URL cleanly wrapped without horizontal overflow */}
                   <div className="font-mono text-xs text-slate-800 break-all select-all leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                     {item.url}
-                  </div>
-
-                  {/* Bottom row: Detected timestamp */}
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
-                    <span>Detected</span>
-                    <span className="font-medium text-slate-600">
-                      {formatDate(item.created_at)}
-                    </span>
                   </div>
                 </div>
               );
@@ -313,22 +304,21 @@ export default function Home() {
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-100 border-b border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                  <th className="py-2.5 px-3.5 w-16">ID</th>
-                  <th className="py-2.5 px-3.5 min-w-[260px]">Suspected URL</th>
-                  <th className="py-2.5 px-3.5 w-32">Verdict</th>
-                  <th className="py-2.5 px-3.5 text-right pr-4">Detected At</th>
+                  <th className="py-2.5 px-4 min-w-[280px]">Suspected URL</th>
+                  <th className="py-2.5 px-4 w-36">Verdict</th>
+                  <th className="py-2.5 px-4 text-right pr-5">Detected At</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="py-12 text-center text-slate-400">
+                    <td colSpan={3} className="py-12 text-center text-slate-400">
                       Loading submissions from database...
                     </td>
                   </tr>
                 ) : errorMessage ? (
                   <tr>
-                    <td colSpan={4} className="py-12 text-center text-red-500 font-medium">
+                    <td colSpan={3} className="py-12 text-center text-red-500 font-medium">
                       ⚠️ Database Error: {errorMessage}
                       <p className="text-xs text-slate-500 mt-1 font-normal">
                         Pastikan Row Level Security (RLS) di Supabase ada policy SELECT untuk table public_links.
@@ -337,7 +327,7 @@ export default function Home() {
                   </tr>
                 ) : filteredLinks.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-12 text-center text-slate-400">
+                    <td colSpan={3} className="py-12 text-center text-slate-400">
                       No submissions found. New phishing links will appear here live!
                     </td>
                   </tr>
@@ -353,10 +343,7 @@ export default function Home() {
                         key={item.id}
                         className="hover:bg-slate-50 transition-colors"
                       >
-                        <td className="py-3 px-3.5 font-mono font-bold text-blue-600 whitespace-nowrap">
-                          #{item.id}
-                        </td>
-                        <td className="py-3 px-3.5 min-w-[260px]">
+                        <td className="py-3 px-4 min-w-[280px]">
                           <span
                             className="font-mono text-slate-800 break-all select-all hover:text-blue-700 text-xs sm:text-sm leading-relaxed"
                             title={item.url}
@@ -364,7 +351,7 @@ export default function Home() {
                             {item.url}
                           </span>
                         </td>
-                        <td className="py-3 px-3.5 whitespace-nowrap">
+                        <td className="py-3 px-4 whitespace-nowrap">
                           <span
                             className={`inline-block px-2.5 py-1 rounded text-[11px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap ${
                               isPhishing
@@ -377,7 +364,7 @@ export default function Home() {
                             {item.verdict}
                           </span>
                         </td>
-                        <td className="py-3 px-3.5 text-[11px] sm:text-xs text-slate-500 whitespace-nowrap text-right pr-4">
+                        <td className="py-3 px-4 text-[11px] sm:text-xs text-slate-500 whitespace-nowrap text-right pr-5">
                           {formatDate(item.created_at)}
                         </td>
                       </tr>
