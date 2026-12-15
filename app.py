@@ -31,13 +31,6 @@ app.register_blueprint(text_bp)
 app.register_blueprint(combined_bp)
 
 
-# =========================
-# API key authentication
-# =========================
-# Set the SCANPHISH_API_KEY environment variable on Render to enable auth.
-# The mobile app must send:  X-API-Key: <key>
-# If the env var is not set, auth is skipped (useful for local development).
-
 _API_KEY = os.environ.get("SCANPHISH_API_KEY")
 
 UNPROTECTED_PATHS = {"/"}

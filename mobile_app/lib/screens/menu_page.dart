@@ -141,20 +141,13 @@ class MenuPage extends StatelessWidget {
             ),
             _buildStep(
               number: '2',
-              title: isBm ? 'Semak Teks Imbasan' : 'Review Extracted Text',
-              desc: isBm
-                  ? 'Periksa teks yang dikesan daripada gambar dan betulkan jika ada ralat.'
-                  : 'Verify the extracted text from the image and correct any OCR errors if needed.',
-            ),
-            _buildStep(
-              number: '3',
               title: isBm ? 'Dapatkan Keputusan Segera' : 'Get Instant Analysis',
               desc: isBm
                   ? 'Model pintar AI ScanPhish akan mengimbas kata kunci dan pautan untuk mengesan tanda scam.'
                   : 'ScanPhish AI model will evaluate message wording and links for scam indicators.',
             ),
             _buildStep(
-              number: '4',
+              number: '3',
               title: isBm ? 'Pantau di Web Dashboard' : 'Monitor on Web Dashboard',
               desc: isBm
                   ? 'Anda boleh melawat Papan Pemuka Web untuk memantau ancaman terkini dan senarai pautan scam yang dikesan komuniti secara masa nyata.'

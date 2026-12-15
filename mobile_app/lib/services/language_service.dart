@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 class LanguageService {
-  // Global singleton
   static final LanguageService instance = LanguageService._internal();
   LanguageService._internal();
 
@@ -21,4 +20,3 @@ class LanguageService {
     return isBm.value ? ms : en;
   }
 }
-
